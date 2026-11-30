@@ -22,7 +22,6 @@ const menuItems = [
     { path: '/questoes', label: 'Questões' },
     sisuMenuItem,
     { path: '/simulados', label: 'Simulados' },
-    { path: '/ranking', label: 'Ranking' },
 ];
 
 const publicMenuItems = [

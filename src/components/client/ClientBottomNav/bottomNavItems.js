@@ -23,12 +23,10 @@ export const getMaisGroups = (isAuthenticated) => [
             { path: '/sisu/calculadora-enem', label: 'Calculadora ENEM', icon: 'bi-calculator' },
         ],
     },
-    {
+    ...(isAuthenticated ? [] : [{
         title: 'Sua conta',
-        links: isAuthenticated
-            ? [{ path: '/ranking', label: 'Ranking', icon: 'bi-trophy' }]
-            : [{ path: '/entrar', label: 'Entrar', icon: 'bi-box-arrow-in-right' }, { path: '/criar-conta', label: 'Criar conta', icon: 'bi-person-plus' }],
-    },
+        links: [{ path: '/entrar', label: 'Entrar', icon: 'bi-box-arrow-in-right' }, { path: '/criar-conta', label: 'Criar conta', icon: 'bi-person-plus' }],
+    }]),
     {
         title: 'A plataforma',
         links: [

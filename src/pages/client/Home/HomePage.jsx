@@ -316,8 +316,7 @@ const HomeContent = ({ isAuthenticated, userName }) => {
                 <h2 id="home-explore-title" className="h5 mb-1">Explore outras possibilidades</h2>
                 <p className="small text-body-secondary mb-3">Encontre seu próximo conteúdo de estudo.</p>
                 <div className="row g-3">
-                    {exploreItems.map((item) => <ActionCard key={item.to} item={item} columns={isAuthenticated ? 'col-md-4' : 'col-md-6'} />)}
-                    {isAuthenticated && <ActionCard columns="col-md-4" item={{ to: '/ranking', icon: 'bi-trophy', title: 'Ranking de estudantes', text: 'Conheça os estudantes com mais questões respondidas corretamente.', action: 'Consultar ranking' }} />}
+                    {exploreItems.map((item) => <ActionCard key={item.to} item={item} columns="col-md-6" />)}
                 </div>
             </section>
         </div>
