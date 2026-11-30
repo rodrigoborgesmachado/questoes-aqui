@@ -7,7 +7,9 @@ import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesAp
 import QuestionView from '../../../../components/client/QuestionView/QuestionView';
 import QuestionComments from '../../../../components/client/QuestionComments/QuestionComments';
 import Seo from '../../../../components/common/Seo/Seo';
-import { questaoPath } from '../../../../utils/slug';
+import { provaPath, questaoPath } from '../../../../utils/slug';
+import { getQuestaoLinks, questaoDescription, questaoJsonLd, questaoLabel, questaoTitle } from '../../../../utils/seo';
+import { getQuestionSummary } from '../../../../utils/questionHtml';
 
 const QuestaoPublicaPage = () => {
     const { id } = useParams();
@@ -16,9 +18,9 @@ const QuestaoPublicaPage = () => {
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
     const [questao, setQuestao] = useState(null);
     const [showComments, setShowComments] = useState(false);
+    const [linksQuestao, setLinksQuestao] = useState(null);
+    const links = questao && linksQuestao?.id === questao.Id ? linksQuestao : { mesmaMateria: [] };
     const answerUrl = `/praticar?id=${id}`;
-    const seoTitle = [questao?.numeroQuestao > 0 && `Questão ${questao.numeroQuestao}`, questao?.prova?.nomeProva].filter(Boolean).join(' - ') || 'Questão';
-    const seoDescription = `Resolva a ${seoTitle}${questao?.materia ? ` de ${questao.materia}` : ''}${questao?.assunto ? ` (${questao.assunto})` : ''} e confira o gabarito no Questões Aqui.`;
 
     useEffect(() => {
         const fetchItem = async () => {
@@ -35,9 +37,38 @@ const QuestaoPublicaPage = () => {
         fetchItem();
     }, [id, dispatch]);
 
+    useEffect(() => {
+        if (!questao?.codigoProva) {
+            return;
+        }
+        const numero = questao.numeroQuestao;
+        const fetchQuestoes = async (params) => {
+            try {
+                const response = await publicQuestoesApi.getQuestoesPaginated({ anexos: false, codigoProva: questao.codigoProva, ...params });
+                return response.object || [];
+            } catch {
+                return [];
+            }
+        };
+        const fetchLinks = async () => {
+            const [anteriores, proximas, mesmaMateria] = await Promise.all([
+                numero > 1 ? fetchQuestoes({ page: numero - 1, quantity: 1 }) : [],
+                numero > 0 ? fetchQuestoes({ page: numero + 1, quantity: 1 }) : [],
+                questao.materia ? fetchQuestoes({ page: 1, quantity: 6, materias: questao.materia }) : [],
+            ]);
+            const vizinhas = [
+                ...anteriores.filter((item) => item.numeroQuestao === numero - 1),
+                questao,
+                ...proximas.filter((item) => item.numeroQuestao === numero + 1),
+            ];
+            setLinksQuestao({ ...getQuestaoLinks(vizinhas, questao), mesmaMateria: getQuestaoLinks(mesmaMateria, questao).mesmaMateria, id: questao.Id });
+        };
+        fetchLinks();
+    }, [questao]);
+
     return (
         <div className="mx-auto" style={{ maxWidth: '900px' }}>
-            <Seo title={seoTitle} description={seoDescription} canonicalPath={questao && questaoPath(questao)} />
+            <Seo title={questao ? questaoTitle(questao) : 'Questão'} description={questao && questaoDescription(questao)} canonicalPath={questao && questaoPath(questao)} jsonLd={questao && questaoJsonLd(questao)} />
             <button type="button" className="btn btn-link link-secondary small px-0 mb-3" onClick={() => navigate(-1)}>
                 <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar
             </button>
@@ -58,6 +89,33 @@ const QuestaoPublicaPage = () => {
                                 </button>
                                 <p className="small text-body-secondary mt-2 mb-0">Os comentários podem revelar a resposta.</p>
                             </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+            {questao && (
+                <nav className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Navegação entre questões">
+                    {links.anterior ? (
+                        <Link to={questaoPath(links.anterior)} className="btn btn-outline-secondary btn-sm">
+                            <i className="bi bi-chevron-left me-1" aria-hidden="true"></i>{questaoLabel(links.anterior)}
+                        </Link>
+                    ) : <span></span>}
+                    {questao.prova && <Link to={provaPath(questao.prova)} className="link-secondary small">{questao.prova.nomeProva}</Link>}
+                    {links.proxima ? (
+                        <Link to={questaoPath(links.proxima)} className="btn btn-outline-secondary btn-sm">
+                            {questaoLabel(links.proxima)}<i className="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+                        </Link>
+                    ) : <span></span>}
+                </nav>
+            )}
+            {links.mesmaMateria.length > 0 && (
+                <div className="mt-4">
+                    <h2 className="h6">Mais questões de {questao.materia}</h2>
+                    <div className="list-group">
+                        {links.mesmaMateria.map((item) => (
+                            <Link key={item.Id} to={questaoPath(item)} className="list-group-item list-group-item-action small">
+                                <strong>{questaoLabel(item)}</strong> – {getQuestionSummary(item.campoQuestao, 120) || 'Questão com imagem.'}
+                            </Link>
                         ))}
                     </div>
                 </div>

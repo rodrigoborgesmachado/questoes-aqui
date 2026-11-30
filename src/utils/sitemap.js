@@ -1,4 +1,4 @@
-import { provaPath, questaoPath } from './slug.js';
+import { provaPath, questaoPath, tipoPath } from './slug.js';
 
 export const SITE_URL = 'https://www.questoesaqui.com';
 
@@ -8,9 +8,10 @@ const getLastmod = (value) => (value ? String(value).slice(0, 10) : '');
 
 export const getStaticLocs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
-export const buildSitemap = (staticLocs, provas = [], questoes = []) => {
+export const buildSitemap = (staticLocs, provas = [], questoes = [], tipos = []) => {
     const urls = [
         ...staticLocs.map((loc) => ({ loc })),
+        ...tipos.map((tipo) => ({ loc: `${SITE_URL}${tipoPath(tipo)}` })),
         ...provas.map((prova) => ({ loc: `${SITE_URL}${provaPath(prova)}`, lastmod: getLastmod(prova.updatedOn) })),
         ...questoes.map((questao) => ({ loc: `${SITE_URL}${questaoPath(questao)}`, lastmod: getLastmod(questao.updatedOn) })),
     ];

@@ -11,6 +11,8 @@ import ValidateAccountPage from '../../pages/common/ValidateAccountPage/Validate
 import HomePage from '../../pages/client/Home/HomePage';
 import ProvasPage from '../../pages/client/Provas/ProvasPage/ProvasPage';
 import ProvaQuestoesPage from '../../pages/client/Provas/ProvaQuestoesPage/ProvaQuestoesPage';
+import ProvasTipoPage from '../../pages/client/Provas/ProvasTipoPage/ProvasTipoPage';
+import tiposProva from '../../pages/client/Provas/ProvasPage/tiposProva';
 import QuestoesPage from '../../pages/client/Questoes/QuestoesPage/QuestoesPage';
 import QuestaoPublicaPage from '../../pages/client/Questoes/QuestaoPublicaPage/QuestaoPublicaPage';
 import PraticarPage from '../../pages/client/Praticar/PraticarPage';
@@ -30,6 +32,7 @@ import ContatoPage from '../../pages/client/Institutional/ContatoPage';
 import MaisPage from '../../pages/client/Mais/MaisPage';
 import { ehApp } from '../../services/plataforma';
 import { registrarPagina } from '../../services/analytics';
+import { tipoPath } from '../../utils/slug';
 
 const NotasCortePage = lazy(() => import('../../pages/client/Sisu/NotasCortePage'));
 const CalculadoraEnemPage = lazy(() => import('../../pages/client/Sisu/CalculadoraEnemPage'));
@@ -62,6 +65,7 @@ const ClientRoutes = () => {
                 <Route path="/notasCorte" element={<Navigate to="/sisu/notas-de-corte" replace />} />
                 <Route path="/calculadoraEnem" element={<Navigate to="/sisu/calculadora-enem" replace />} />
                 <Route path="/provas" element={<ProvasPage />} />
+                {tiposProva.map((tipo) => <Route key={tipo.descricao} path={tipoPath(tipo.descricao)} element={<ProvasTipoPage key={tipo.descricao} tipo={tipo} />} />)}
                 <Route path="/provas/:provaId" element={<ProvaQuestoesPage />} />
                 <Route path="/provas/:provaId/:slug" element={<ProvaQuestoesPage />} />
                 <Route path="/questoes" element={<QuestoesPage />} />

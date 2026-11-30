@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import provaApi from '../../../../services/apiServices/provaApi';
@@ -13,11 +13,12 @@ const QUANTITY = 10;
 
 const QuestoesPage = () => {
     const dispatch = useDispatch();
+    const [searchParams] = useSearchParams();
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
     const [totalItens, setTotalItens] = useState(0);
     const [options, setOptions] = useState({ materias: [], bancas: [], tipos: [] });
-    const [filters, setFilters] = useState({ materias: '', bancas: '', tipos: '' });
+    const [filters, setFilters] = useState({ materias: searchParams.get('materias') || '', bancas: searchParams.get('bancas') || '', tipos: searchParams.get('tipos') || '' });
     const totalPages = Math.ceil(totalItens / QUANTITY);
     const activeFilters = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
     const practiceUrl = `/praticar?${new URLSearchParams(activeFilters).toString()}`;

@@ -10,6 +10,8 @@ const withSlug = (path, text) => {
     return slug ? `${path}/${slug}` : path;
 };
 
+export const tipoPath = (descricao) => withSlug('/provas', descricao);
+
 export const provaPath = (prova) => withSlug(`/provas/${prova.Id}`, prova.nomeProva);
 
 export const questaoPath = (questao) => withSlug(

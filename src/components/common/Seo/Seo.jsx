@@ -6,14 +6,18 @@ const SITE_NAME = 'Questões Aqui';
 
 const getDescriptionTag = () => document.querySelector('meta[name="description"]');
 
-const Seo = ({ title, description, canonicalPath }) => {
+const defaultTitle = document.querySelector('title')?.dataset.default ?? document.title;
+const defaultDescription = getDescriptionTag()?.dataset.default ?? getDescriptionTag()?.getAttribute('content');
+document.querySelectorAll('[data-prerender]').forEach((element) => element.remove());
+
+const Seo = ({ title, description, canonicalPath, jsonLd }) => {
     const { pathname } = useLocation();
+    const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : '';
 
     useEffect(() => {
-        const defaultTitle = document.title;
         const descriptionTag = getDescriptionTag();
-        const defaultDescription = descriptionTag?.getAttribute('content');
         const canonical = document.createElement('link');
+        const jsonLdScript = document.createElement('script');
 
         document.title = title ? `${title} | ${SITE_NAME}` : defaultTitle;
         if (descriptionTag && description) {
@@ -22,13 +26,19 @@ const Seo = ({ title, description, canonicalPath }) => {
         canonical.rel = 'canonical';
         canonical.href = `${SITE_URL}${canonicalPath || (pathname === '/' ? '/' : pathname.replace(/\/+$/, ''))}`;
         document.head.appendChild(canonical);
+        if (jsonLdText) {
+            jsonLdScript.type = 'application/ld+json';
+            jsonLdScript.text = jsonLdText;
+            document.head.appendChild(jsonLdScript);
+        }
 
         return () => {
             document.title = defaultTitle;
             descriptionTag?.setAttribute('content', defaultDescription);
             canonical.remove();
+            jsonLdScript.remove();
         };
-    }, [title, description, canonicalPath, pathname]);
+    }, [title, description, canonicalPath, pathname, jsonLdText]);
 
     return null;
 };

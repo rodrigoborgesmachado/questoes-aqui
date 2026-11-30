@@ -1,8 +1,11 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { buildSitemap, getStaticLocs } from '../src/utils/sitemap.js';
+import { provaPage, questaoPage, renderPage, tipoPage } from '../src/utils/prerender.js';
+import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
 
 const API_URL = 'https://apisunsale.azurewebsites.net/api/PublicQuestoes';
 const QUANTITY = 1000;
+const MAX_FILES = 14500;
 
 const fetchAll = async (endpoint, params = '') => {
     const items = [];
@@ -20,12 +23,42 @@ const fetchAll = async (endpoint, params = '') => {
     }
 };
 
+const hasTipo = (prova, descricao) => (prova?.tipoProvaAssociado || []).some((associado) => associado.tipoProva?.descricao === descricao);
+
+const prerender = async (provas, questoes) => {
+    const template = await readFile('dist/index.html', 'utf8');
+    const questoesPorProva = Map.groupBy(
+        [...questoes].sort((a, b) => a.numeroQuestao - b.numeroQuestao || a.Id - b.Id),
+        (questao) => questao.codigoProva
+    );
+    const pages = [
+        ...tiposProva.map((tipo) => tipoPage(
+            tipo,
+            provas.filter((prova) => hasTipo(prova, tipo.descricao)),
+            [...new Set(questoes.filter((questao) => hasTipo(questao.prova, tipo.descricao)).map((questao) => questao.materia).filter(Boolean))].sort()
+        )),
+        ...provas.map((prova) => provaPage(prova, questoesPorProva.get(prova.Id) || [])),
+        ...questoes.map((questao) => questaoPage(questao, questoesPorProva.get(questao.codigoProva) || [])),
+    ];
+    const limit = MAX_FILES - (await readdir('dist', { recursive: true })).length;
+    for (const page of pages.slice(0, limit)) {
+        await mkdir(`dist${page.path}`, { recursive: true });
+        await writeFile(`dist${page.path}/index.html`, renderPage(template, page));
+    }
+    console.log(`${Math.min(pages.length, limit)} páginas pré-renderizadas.`);
+    if (pages.length > limit) {
+        console.warn(`${pages.length - limit} páginas não foram pré-renderizadas para respeitar o limite de arquivos do Azure Static Web Apps.`);
+    }
+};
+
 try {
     const staticLocs = getStaticLocs(await readFile('public/sitemap.xml', 'utf8'));
     const provas = await fetchAll('provas-pagged');
     const questoes = await fetchAll('questoes-pagged', '&anexos=false');
-    await writeFile('dist/sitemap.xml', buildSitemap(staticLocs, provas, questoes));
-    console.log(`sitemap.xml gerado com ${staticLocs.length + provas.length + questoes.length} URLs.`);
+    const tipos = tiposProva.map((tipo) => tipo.descricao);
+    await writeFile('dist/sitemap.xml', buildSitemap(staticLocs, provas, questoes, tipos));
+    console.log(`sitemap.xml gerado com ${staticLocs.length + tipos.length + provas.length + questoes.length} URLs.`);
+    await prerender(provas, questoes);
 } catch (error) {
     console.warn(`Não foi possível gerar o sitemap dinâmico, mantendo o fixo: ${error.message}`);
 }

@@ -51,8 +51,8 @@ const provaApi = {
         return response.data;
     },
 
-    getAllMaterias: async () => {
-        const response = await api.get('/Prova/GetAllMaterias');
+    getAllMaterias: async (params) => {
+        const response = await api.get('/Prova/GetAllMaterias', { params });
         return response.data;
     },
 };

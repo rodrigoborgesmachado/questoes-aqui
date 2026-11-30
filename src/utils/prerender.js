@@ -1,0 +1,75 @@
+import { provaPath, questaoPath, tipoPath } from './slug.js';
+import { SITE_URL } from './sitemap.js';
+import { SITE_NAME, getQuestaoLinks, htmlToText, provaDescription, provaJsonLd, questaoDescription, questaoJsonLd, questaoLabel, questaoTitle, tipoDescription, tipoTitle } from './seo.js';
+
+const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const link = (path, text) => `<a href="${escapeHtml(path)}">${escapeHtml(text)}</a>`;
+
+const list = (items) => (items.length ? `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>` : '');
+
+export const renderPage = (template, { title, description, path, jsonLd, body }) => {
+    const fullTitle = `${title} | ${SITE_NAME}`;
+    const url = `${SITE_URL}${path}`;
+    const head = [
+        `<link rel="canonical" href="${escapeHtml(url)}" data-prerender />`,
+        `<meta property="og:type" content="website" data-prerender />`,
+        `<meta property="og:site_name" content="${SITE_NAME}" data-prerender />`,
+        `<meta property="og:title" content="${escapeHtml(fullTitle)}" data-prerender />`,
+        `<meta property="og:description" content="${escapeHtml(description)}" data-prerender />`,
+        `<meta property="og:url" content="${escapeHtml(url)}" data-prerender />`,
+        jsonLd && `<script type="application/ld+json" data-prerender>${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
+    ].filter(Boolean).join('\n    ');
+    return template
+        .replace(/<title>([^<]*)<\/title>/, (_, defaultTitle) => `<title data-default="${defaultTitle}">${escapeHtml(fullTitle)}</title>`)
+        .replace(/<meta name="description" content="([^"]*)" \/>/, (_, defaultDescription) => `<meta name="description" content="${escapeHtml(description)}" data-default="${defaultDescription}" />`)
+        .replace('</head>', `  ${head}\n  </head>`)
+        .replace('<div id="root"></div>', `<div id="root"><div class="visually-hidden">${body}</div></div>`);
+};
+
+export const tipoPage = (tipo, provas, materias) => ({
+    title: tipoTitle(tipo),
+    description: tipoDescription(tipo),
+    path: tipoPath(tipo.descricao),
+    body: [
+        `<h1>${escapeHtml(tipoTitle(tipo))}</h1>`,
+        `<p>${escapeHtml(tipoDescription(tipo))}</p>`,
+        '<h2>Provas</h2>',
+        list(provas.map((prova) => link(provaPath(prova), prova.nomeProva))),
+        '<h2>Disciplinas</h2>',
+        list(materias.map((materia) => link(`/questoes?${new URLSearchParams({ tipos: tipo.descricao, materias: materia })}`, materia))),
+    ].join(''),
+});
+
+export const provaPage = (prova, questoes) => ({
+    title: prova.nomeProva || 'Prova',
+    description: provaDescription(prova),
+    path: provaPath(prova),
+    jsonLd: provaJsonLd(prova),
+    body: [
+        `<h1>${escapeHtml(prova.nomeProva)}</h1>`,
+        `<p>${escapeHtml(provaDescription(prova))}</p>`,
+        list(questoes.map((questao) => link(questaoPath(questao), [questaoLabel(questao), questao.materia].filter(Boolean).join(' – ')))),
+    ].join(''),
+});
+
+export const questaoPage = (questao, questoesProva) => {
+    const { anterior, proxima, mesmaMateria } = getQuestaoLinks(questoesProva, questao);
+    return {
+        title: questaoTitle(questao),
+        description: questaoDescription(questao),
+        path: questaoPath(questao),
+        jsonLd: questaoJsonLd(questao),
+        body: [
+            `<h1>${escapeHtml(questaoTitle(questao))}</h1>`,
+            `<p>${escapeHtml(htmlToText(questao.campoQuestao))}</p>`,
+            `<ol type="A">${(questao.respostasQuestoes || []).map((resposta) => `<li>${escapeHtml(htmlToText(resposta.textoResposta))}</li>`).join('')}</ol>`,
+            list([
+                anterior && link(questaoPath(anterior), `Anterior: ${questaoLabel(anterior)}`),
+                proxima && link(questaoPath(proxima), `Próxima: ${questaoLabel(proxima)}`),
+                questao.prova && link(provaPath(questao.prova), questao.prova.nomeProva),
+            ].filter(Boolean)),
+            list(mesmaMateria.map((item) => link(questaoPath(item), `${questaoLabel(item)} – ${item.materia}`))),
+        ].join(''),
+    };
+};
