@@ -1,11 +1,11 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { buildSitemap, getStaticLocs } from '../src/utils/sitemap.js';
 import { provaPage, questaoPage, renderPage, tipoPage } from '../src/utils/prerender.js';
 import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
 
 const API_URL = 'https://apisunsale.azurewebsites.net/api/PublicQuestoes';
 const QUANTITY = 1000;
-const MAX_FILES = 14500;
+const MAX_PAGES = 1000;
 
 const fetchAll = async (endpoint, params = '') => {
     const items = [];
@@ -40,14 +40,13 @@ const prerender = async (provas, questoes) => {
         ...provas.map((prova) => provaPage(prova, questoesPorProva.get(prova.Id) || [])),
         ...questoes.map((questao) => questaoPage(questao, questoesPorProva.get(questao.codigoProva) || [])),
     ];
-    const limit = MAX_FILES - (await readdir('dist', { recursive: true })).length;
-    for (const page of pages.slice(0, limit)) {
+    for (const page of pages.slice(0, MAX_PAGES)) {
         await mkdir(`dist${page.path}`, { recursive: true });
         await writeFile(`dist${page.path}/index.html`, renderPage(template, page));
     }
-    console.log(`${Math.min(pages.length, limit)} páginas pré-renderizadas.`);
-    if (pages.length > limit) {
-        console.warn(`${pages.length - limit} páginas não foram pré-renderizadas para respeitar o limite de arquivos do Azure Static Web Apps.`);
+    console.log(`${Math.min(pages.length, MAX_PAGES)} páginas pré-renderizadas.`);
+    if (pages.length > MAX_PAGES) {
+        console.warn(`${pages.length - MAX_PAGES} páginas não foram pré-renderizadas para não sobrecarregar o deploy no Azure Static Web Apps.`);
     }
 };
 
