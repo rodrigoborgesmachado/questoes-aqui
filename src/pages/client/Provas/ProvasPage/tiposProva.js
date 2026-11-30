@@ -7,6 +7,7 @@ const tiposProva = [
     { descricao: 'ITA', icone: 'bi-airplane', resumo: 'Instituto Tecnológico de Aeronáutica.' },
     { descricao: 'FGV', icone: 'bi-building', resumo: 'Provas aplicadas pela Fundação Getulio Vargas.' },
     { descricao: 'Poscomp', icone: 'bi-cpu', resumo: 'Exame para pós-graduação em Computação.' },
+    { descricao: 'OAB', icone: 'bi-briefcase-fill', resumo: 'Exame de Ordem Unificado da OAB.' },
     { descricao: 'Detran', icone: 'bi-car-front', resumo: 'Provas teóricas de trânsito.' },
     { descricao: 'Ensino Fundamental', icone: 'bi-backpack', resumo: 'Questões do Ensino Fundamental.' },
     { descricao: 'Ensino Médio', icone: 'bi-book', resumo: 'Questões do Ensino Médio.' },
