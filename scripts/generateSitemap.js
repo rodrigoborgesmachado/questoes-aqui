@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { buildSitemap, getStaticLocs } from '../src/utils/sitemap.js';
+import { buildSitemap, getStaticLocs, SITE_URL } from '../src/utils/sitemap.js';
 import { provaPage, questaoPage, renderPage, tipoPage } from '../src/utils/prerender.js';
 import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
 
@@ -10,7 +10,9 @@ const MAX_PAGES = 1000;
 const fetchAll = async (endpoint, params = '') => {
     const items = [];
     for (let page = 1; ; page++) {
-        const response = await fetch(`${API_URL}/${endpoint}?page=${page}&quantity=${QUANTITY}${params}`);
+        const response = await fetch(`${API_URL}/${endpoint}?page=${page}&quantity=${QUANTITY}${params}`, {
+            headers: { 'X-Project-Token': process.env.VITE_PROJECT_TOKEN ?? '', Origin: SITE_URL },
+        });
         if (!response.ok) {
             throw new Error(`${endpoint} retornou ${response.status}`);
         }

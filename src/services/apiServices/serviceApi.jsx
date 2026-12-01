@@ -2,6 +2,7 @@ import axios from "axios";
 import getCurrentEnvConfig from "../../config/envConfig";
 import Config from "../../config/storageConfiguration";
 import storageService from "../storageService";
+import { buildProjectTokenHeaders, isPublicQuestoesRequest } from "./projectToken";
 
 const apiUrl = getCurrentEnvConfig();
 
@@ -22,6 +23,7 @@ api.interceptors.request.use(
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    Object.assign(config.headers, buildProjectTokenHeaders(config.url, import.meta.env.VITE_PROJECT_TOKEN));
     return config;
   },
   (error) => Promise.reject(error)
@@ -32,7 +34,7 @@ api.interceptors.response.use(
   (error) => {
     const isTokenRequest = error.config?.url?.includes("/Token");
 
-    if (error.response?.status === 401 && !isTokenRequest && getToken()) {
+    if (error.response?.status === 401 && !isTokenRequest && !isPublicQuestoesRequest(error.config?.url) && getToken()) {
       Object.values(Config).forEach((key) => storageService.removeItem(key));
       window.dispatchEvent(new Event("unauthorized"));
     }

@@ -15,6 +15,7 @@ export const menuGroups = [
             { path: 'usuarios', label: 'Usuários', icon: 'bi-person' },
             { path: 'historico-usuarios', label: 'Histórico de usuários', icon: 'bi-person-lines-fill' },
             { path: 'historico-respostas', label: 'Histórico de respostas', icon: 'bi-clock-history' },
+            { path: 'projetos', label: 'Projetos', icon: 'bi-key' },
         ],
     },
     {

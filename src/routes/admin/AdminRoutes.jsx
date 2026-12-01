@@ -30,6 +30,8 @@ import CartaoCreditoDevToolsListPage from '../../pages/Admin/CartaoCreditoDevToo
 import VeiculosForDevListPage from '../../pages/Admin/VeiculosForDev/VeiculosForDevListPage';
 import PostagensListPage from '../../pages/Admin/Postagens/PostagensListPage/PostagensListPage';
 import PostagemForm from '../../pages/Admin/Postagens/PostagemForm/PostagemForm';
+import ProjetosListPage from '../../components/admin/Projetos/ProjetosListPage';
+import ProjetoForm from '../../components/admin/Projetos/ProjetoForm';
 
 const AdminRoutes = () => (
   <AdminLayout>
@@ -59,6 +61,9 @@ const AdminRoutes = () => (
       <Route path="/emails" element={<EmailsListPage />} />
       <Route path="/historico-usuarios" element={<HistoricoUsuariosPage />} />
       <Route path="/historico-respostas" element={<HistoricoRespostasListPage />} />
+      <Route path="/projetos" element={<ProjetosListPage />} />
+      <Route path="/projetos/novo" element={<ProjetoForm />} />
+      <Route path="/projetos/:id/editar" element={<ProjetoForm />} />
       <Route path="/historico-tabuada-divertida" element={<HistoricoTabuadaDivertidaListPage />} />
       <Route path="/tabuada-divertida" element={<Navigate to="resultados-jogos" replace />} />
       <Route path="/tabuada-divertida/resultados-jogos" element={<ResultadosJogosListPage />} />
