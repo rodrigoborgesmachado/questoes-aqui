@@ -6,6 +6,11 @@ const resultadosTabuadaDivertidaApi = {
         return response.data;
     },
 
+    getRanking: async (params) => {
+        const response = await api.get('/ResultadosTabuadaDivertida/ranking', { params });
+        return response.data;
+    },
+
     delete: async (id) => {
         const response = await api.delete('/ResultadosTabuadaDivertida', { params: { id } });
         return response.data;

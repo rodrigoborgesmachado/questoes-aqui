@@ -7,6 +7,7 @@ import { setLoading } from '../../../services/redux/loadingSlice';
 import BaseModal from '../../../components/common/Modals/BaseModal/BaseModal';
 import Pagination from '../../../components/common/Pagination/Pagination';
 import ColumnChart from '../../../components/admin/Charts/ColumnChart';
+import { ChartCard, KpiCard } from '../../../components/admin/DashboardCards/DashboardCards';
 import { putDateOnPatternOnlyDate } from '../../../utils/functions';
 import { getReportesAbertosResumo } from '../../../components/client/ReportQuestion/reportUtils';
 
@@ -49,29 +50,6 @@ const Trend = ({ current, previous, suffix = '%', diff }) => {
         </span>
     );
 };
-
-const KpiCard = ({ label, value, trend, note }) => (
-    <div className="col-sm-6 col-xl-3">
-        <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-                <span className="text-body-secondary small">{label}</span>
-                <strong className="d-block fs-3">{value}</strong>
-                {trend}
-                {note && <span className="d-block text-body-secondary small">{note}</span>}
-            </div>
-        </div>
-    </div>
-);
-
-const ChartCard = ({ title, description, children }) => (
-    <div className="card border-0 shadow-sm h-100">
-        <div className="card-body">
-            <h2 className="h5 mb-1">{title}</h2>
-            <p className="text-body-secondary small">{description}</p>
-            {children}
-        </div>
-    </div>
-);
 
 const QueueItem = ({ icon, label, value, action }) => (
     <li className="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">

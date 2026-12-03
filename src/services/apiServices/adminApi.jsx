@@ -6,6 +6,11 @@ const adminApi = {
         return response.data;
     },
 
+    getTabuadaDivertida: async (params) => {
+        const response = await api.get('/Admin/tabuadadivertida', { params });
+        return response.data;
+    },
+
     getQuestoesCadastradasPorUsuarios: async () => {
         const response = await api.get('/Admin/getquantidadequestoescadastradasporusuarios');
         return response.data;

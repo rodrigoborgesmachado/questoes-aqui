@@ -23,6 +23,7 @@ export const menuGroups = [
         label: 'Tabuada Divertida',
         icon: 'bi-calculator',
         items: [
+            { path: 'tabuada-divertida/dashboard', label: 'Dashboard', icon: 'bi-speedometer2' },
             { path: 'historico-tabuada-divertida', label: 'Histórico Tabuada Divertida', icon: 'bi-calculator' },
             { path: 'tabuada-divertida/resultados-jogos', label: 'Resultados dos jogos', icon: 'bi-controller' },
         ],

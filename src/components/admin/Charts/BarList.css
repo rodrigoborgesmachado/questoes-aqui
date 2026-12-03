@@ -6,7 +6,7 @@
 
 .bar-list-row {
     display: grid;
-    grid-template-columns: minmax(90px, 220px) 1fr minmax(60px, auto);
+    grid-template-columns: minmax(90px, 220px) minmax(60px, 1fr) minmax(60px, auto);
     align-items: center;
     gap: 0.75rem;
     font-size: 0.875rem;
