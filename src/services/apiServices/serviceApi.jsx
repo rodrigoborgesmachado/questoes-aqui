@@ -2,7 +2,7 @@ import axios from "axios";
 import getCurrentEnvConfig from "../../config/envConfig";
 import Config from "../../config/storageConfiguration";
 import storageService from "../storageService";
-import { buildProjectTokenHeaders, isPublicQuestoesRequest } from "./projectToken";
+import { buildProjectTokenHeaders, isPublicQuestoesRequest, PROJECT_TOKEN } from "./projectToken";
 
 const apiUrl = getCurrentEnvConfig();
 
@@ -23,7 +23,7 @@ api.interceptors.request.use(
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
-    Object.assign(config.headers, buildProjectTokenHeaders(config.url, import.meta.env.VITE_PROJECT_TOKEN));
+    Object.assign(config.headers, buildProjectTokenHeaders(config.url, import.meta.env.VITE_PROJECT_TOKEN || PROJECT_TOKEN));
     return config;
   },
   (error) => Promise.reject(error)
