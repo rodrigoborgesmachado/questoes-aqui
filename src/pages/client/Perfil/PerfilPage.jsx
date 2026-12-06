@@ -7,6 +7,7 @@ import { setLoading } from '../../../services/redux/loadingSlice';
 import { setFoto, setName } from '../../../services/redux/authSlice';
 import usuariosApi from '../../../services/apiServices/usuariosApi';
 import StatCard from '../../../components/client/StatCard/StatCard';
+import AssinaturaCard from '../../../components/client/Assinatura/AssinaturaCard';
 import { putDateOnPatternOnlyDate } from '../../../utils/functions';
 import { stringToHash } from '../../../utils/passwordHash';
 
@@ -162,6 +163,8 @@ const PerfilPage = () => {
                     <StatCard icon="bi-percent" label="Aproveitamento" value={`${resolvidas > 0 ? Math.round((acertadas / resolvidas) * 100) : 0}%`} />
                 </div>
             </div>
+
+            <AssinaturaCard />
 
             <div className="row g-3">
                 <div className="col-lg-6">

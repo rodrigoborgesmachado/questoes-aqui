@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { logout, selectUserFoto, selectUserName, setUserView } from '../../../services/redux/authSlice';
 import { ehApp } from '../../../services/plataforma';
+import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { applyColor, applyTheme, getStoredColor, getStoredTheme, themeColors } from '../../../utils/themeMode';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
 
@@ -51,6 +52,7 @@ const ClientHeader = () => {
     const userFoto = useSelector(selectUserFoto);
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
     const isAdmin = useSelector((state) => state.auth.isAdmin);
+    const isPremium = useSelector(selectIsPremium);
     const [theme, setTheme] = useState(() => getStoredTheme());
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -179,6 +181,7 @@ const ClientHeader = () => {
                                 <button type="button" className="btn btn-outline-secondary d-flex align-items-center gap-2" onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} aria-expanded={isUserMenuOpen}>
                                     {userFoto ? <img src={userFoto} alt="" className="rounded-circle" width="24" height="24" style={{ objectFit: 'cover' }} /> : <i className="bi bi-person-circle" aria-hidden="true"></i>}
                                     <span className="d-none d-sm-inline text-truncate" style={{ maxWidth: '140px' }}>{userName}</span>
+                                    {isPremium && <span className="badge bg-warning text-dark"><i className="bi bi-gem me-1" aria-hidden="true"></i>Premium</span>}
                                     <i className="bi bi-chevron-down small" aria-hidden="true"></i>
                                 </button>
                                 {isUserMenuOpen && (
@@ -191,6 +194,14 @@ const ClientHeader = () => {
                                                 </Link>
                                             </li>
                                         ))}
+                                        {!isPremium && !app && (
+                                            <li>
+                                                <Link to="/planos" className="dropdown-item text-app-primary fw-semibold" onClick={closeMenus}>
+                                                    <i className="bi bi-gem me-2" aria-hidden="true"></i>
+                                                    Seja Premium
+                                                </Link>
+                                            </li>
+                                        )}
                                         <li><hr className="dropdown-divider" /></li>
                                         {isAdmin && (
                                             <li>

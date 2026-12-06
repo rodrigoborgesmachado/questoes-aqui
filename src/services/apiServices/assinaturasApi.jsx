@@ -1,0 +1,33 @@
+import axios from 'axios';
+import api from './serviceApi';
+
+export const PEDIDOS_OFERTAS_URL = 'https://api-pedido.sunsalesystem.com.br/public/questoes-aqui/offers';
+
+const assinaturasApi = {
+    assinar: async (offerKey, cpf) => {
+        const response = await api.post('/Assinaturas/assinar', { offerKey, cpf });
+        return response.data;
+    },
+
+    minha: async () => {
+        const response = await api.get('/Assinaturas/minha');
+        return response.data;
+    },
+
+    cancelar: async () => {
+        const response = await api.post('/Assinaturas/cancelar');
+        return response.data;
+    },
+
+    limiteDiario: async () => {
+        const response = await api.get('/Assinaturas/limiteDiario');
+        return response.data;
+    },
+
+    ofertas: async () => {
+        const response = await axios.get(PEDIDOS_OFERTAS_URL);
+        return response.data;
+    },
+};
+
+export default assinaturasApi;

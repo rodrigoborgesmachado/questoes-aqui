@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../services/redux/loadingSlice';
@@ -10,6 +10,9 @@ import QuestionComments from '../../../components/client/QuestionComments/Questi
 import ResultadoResumo, { ShareResultadoButton } from '../../../components/client/ResultadoResumo/ResultadoResumo';
 import { getItensSessao, getResumoResultado, registrarResposta, registrarVisita } from '../../../utils/simuladoResultado';
 import { registrarEvento } from '../../../services/analytics';
+import { registrarRespondida, selectIsPremium } from '../../../services/redux/assinaturaSlice';
+import { PremiumModal } from '../../../components/client/Assinatura/PremiumConvite';
+import { codigoBloqueio, LIMITE_DIARIO } from '../../../utils/assinatura';
 
 const FILTER_KEYS = ['id', 'codigoProva', 'tipo', 'randon', 'materias', 'bancas', 'tipos', 'provas', 'assuntos'];
 
@@ -29,6 +32,10 @@ const PraticarPage = () => {
     const [nomeProva, setNomeProva] = useState('');
     const [tempo, setTempo] = useState(0);
     const startedAt = useRef(0);
+    const isPremium = useSelector(selectIsPremium);
+    const respondidasHoje = useSelector((state) => state.assinatura.respondidasHoje);
+    const limiteDiario = useSelector((state) => state.assinatura.limite);
+    const [bloqueio, setBloqueio] = useState(null);
 
     useEffect(() => {
         startedAt.current = Date.now();
@@ -80,8 +87,16 @@ const PraticarPage = () => {
             }
             setAnswer({ selectedCode: resposta.codigo, correctCode, certa });
             setSessao((previous) => registrarResposta(previous, questao.Id, certa));
+            if (sessao[questao.Id]?.certa == null) {
+                dispatch(registrarRespondida());
+            }
             registrarEvento('responder_questao', { acertou: certa, materia: questao.materia || '', tipo_prova: questao.prova?.tipoProva || '' });
-        } catch {
+        } catch (error) {
+            if (codigoBloqueio(error) === LIMITE_DIARIO) {
+                registrarEvento('limite_diario_atingido');
+                setBloqueio('limite');
+                return;
+            }
             toast.error('Erro ao validar a resposta.');
         } finally {
             dispatch(setLoading(false));
@@ -106,8 +121,14 @@ const PraticarPage = () => {
                     <span className="badge rounded-pill bg-body border text-success px-3 py-2">
                         <i className="bi bi-check2-circle me-1" aria-hidden="true"></i>{score.acertos} acertos
                     </span>
+                    {!isPremium && respondidasHoje !== null && (
+                        <span className="badge rounded-pill bg-body border text-body-secondary px-3 py-2" title="Limite diário do plano gratuito">
+                            <i className="bi bi-calendar-check me-1" aria-hidden="true"></i>{Math.min(respondidasHoje, limiteDiario)} de {limiteDiario} questões hoje
+                        </span>
+                    )}
                 </div>
             </div>
+            <PremiumModal motivo={bloqueio} onClose={() => setBloqueio(null)} />
 
             {showNavigation && position && total > 0 && !isFinished && (
                 <div className="mb-3">

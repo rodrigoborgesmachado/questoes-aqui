@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AppNativo from './components/client/AppNativo/AppNativo';
+import AssinaturaLoader from './components/client/Assinatura/AssinaturaLoader';
 import LoadingModal from './components/common/Modals/LoadingModal/LoadingModal';
 import AdminRoutes from './routes/admin/AdminRoutes';
 import ClientRoutes from './routes/clients/ClientRoutes';
@@ -24,6 +25,7 @@ function App() {
       <div className="App">
         <ToastContainer autoClose={2000} />
         <AppNativo />
+        <AssinaturaLoader />
         {isLoading && <LoadingModal />}
         <Routes>
           {

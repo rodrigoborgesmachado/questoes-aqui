@@ -30,6 +30,7 @@ import PrivacidadePage from '../../pages/client/Institutional/PrivacidadePage';
 import TermosPage from '../../pages/client/Institutional/TermosPage';
 import ContatoPage from '../../pages/client/Institutional/ContatoPage';
 import MaisPage from '../../pages/client/Mais/MaisPage';
+import PlanosPage from '../../pages/client/Planos/PlanosPage';
 import { ehApp } from '../../services/plataforma';
 import { registrarPagina } from '../../services/analytics';
 import { tipoPath } from '../../utils/slug';
@@ -60,6 +61,7 @@ const ClientRoutes = () => {
                 <Route path="/termos" element={<TermosPage />} />
                 <Route path="/contato" element={<ContatoPage />} />
                 {ehApp() && <Route path="/mais" element={<MaisPage />} />}
+                {!ehApp() && <Route path="/planos" element={<PlanosPage />} />}
                 <Route path="/sisu/notas-de-corte" element={<Suspense fallback={<p role="status">Carregando notas de corte...</p>}><NotasCortePage /></Suspense>} />
                 <Route path="/sisu/calculadora-enem" element={<Suspense fallback={<p role="status">Carregando calculadora...</p>}><CalculadoraEnemPage /></Suspense>} />
                 <Route path="/notasCorte" element={<Navigate to="/sisu/notas-de-corte" replace />} />

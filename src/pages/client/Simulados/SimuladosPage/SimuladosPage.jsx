@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import simuladoApi from '../../../../services/apiServices/simuladoApi';
 import { putDateOnPattern } from '../../../../utils/functions';
+import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
+import PremiumConvite from '../../../../components/client/Assinatura/PremiumConvite';
 
 const QUANTITY = 10;
 
@@ -12,6 +14,8 @@ const SimuladosPage = () => {
     const dispatch = useDispatch();
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
+    const isPremium = useSelector(selectIsPremium);
+    const isBloqueado = useSelector((state) => state.assinatura.carregada) && !isPremium;
 
     useEffect(() => {
         const fetchItems = async () => {
@@ -39,6 +43,12 @@ const SimuladosPage = () => {
                     <i className="bi bi-plus-lg me-1" aria-hidden="true"></i>Novo simulado
                 </Link>
             </div>
+
+            {isBloqueado && (
+                <div className="alert alert-light border mb-4">
+                    <PremiumConvite motivo="simulado" compacto />
+                </div>
+            )}
 
             <h2 className="h5 mb-3">Meus simulados</h2>
             <div className="row g-3">

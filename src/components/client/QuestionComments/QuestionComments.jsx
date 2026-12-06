@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import comentariosQuestoesApi from '../../../services/apiServices/comentariosQuestoesApi';
 import ConfirmModal from '../../common/Modals/ConfirmModal/ConfirmModal';
+import PremiumConvite from '../Assinatura/PremiumConvite';
 import { getLoginUrl, putDateOnPattern } from '../../../utils/functions';
 import { appendComments, MAX_COMMENT_LENGTH, toCommentText, validateComment } from './commentUtils';
 
@@ -135,7 +136,8 @@ const QuestionComments = ({ questaoId }) => {
                                 </button>
                             )}
                         </div>
-                        <p className="mb-0" style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{toCommentText(item.comentario)}</p>
+                        <p className={`mb-0${item.bloqueado ? ' comment-preview-fade' : ''}`} style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{toCommentText(item.comentario)}</p>
+                        {item.bloqueado && <div className="mt-2"><PremiumConvite motivo="comentario" compacto /></div>}
                     </li>
                 ))}
             </ul>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
@@ -9,6 +9,9 @@ import simuladoApi from '../../../../services/apiServices/simuladoApi';
 import QuestionView from '../../../../components/client/QuestionView/QuestionView';
 import ConfirmModal from '../../../../components/common/Modals/ConfirmModal/ConfirmModal';
 import { registrarEvento } from '../../../../services/analytics';
+import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
+import PremiumConvite, { PremiumModal } from '../../../../components/client/Assinatura/PremiumConvite';
+import { codigoBloqueio } from '../../../../utils/assinatura';
 
 const formatTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -24,6 +27,9 @@ const SimuladoPage = () => {
     const [elapsed, setElapsed] = useState(0);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isFinishing, setIsFinishing] = useState(false);
+    const [bloqueio, setBloqueio] = useState(null);
+    const isPremium = useSelector(selectIsPremium);
+    const isBloqueado = useSelector((state) => state.assinatura.carregada) && !isPremium;
 
     useEffect(() => {
         startedAt.current = Date.now();
@@ -55,16 +61,20 @@ const SimuladoPage = () => {
             registrarEvento('finalizar_simulado', { prova: questao?.prova?.nomeProva || provaId, percentual_acerto: Math.round((lista.filter((item) => item.certa === '1').length / lista.length) * 100) });
             toast.success('Simulado finalizado!');
             navigate(`/simulados/resultado/${response.object.codigo}`, { replace: true });
-        } catch {
-            toast.error('Erro ao salvar o simulado.');
+        } catch (error) {
             setIsFinishing(false);
+            if (codigoBloqueio(error)) {
+                setBloqueio('simulado');
+                return;
+            }
+            toast.error('Erro ao salvar o simulado.');
         } finally {
             dispatch(setLoading(false));
         }
     };
 
     useEffect(() => {
-        if (isFinishing) {
+        if (isFinishing || !isPremium) {
             return;
         }
         const fetchQuestao = async () => {
@@ -88,7 +98,7 @@ const SimuladoPage = () => {
             }
         };
         fetchQuestao();
-    }, [page, provaId, isFinishing, dispatch, navigate]);
+    }, [page, provaId, isFinishing, isPremium, dispatch, navigate]);
 
     const handleSelect = async (resposta) => {
         dispatch(setLoading(true));
@@ -119,8 +129,19 @@ const SimuladoPage = () => {
 
     const progress = total > 0 ? (respostas.length / total) * 100 : 0;
 
+    if (isBloqueado) {
+        return (
+            <div className="mx-auto card border-0 shadow-sm" style={{ maxWidth: '600px' }}>
+                <div className="card-body p-5">
+                    <PremiumConvite motivo="simulado" />
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="mx-auto" style={{ maxWidth: '900px' }}>
+            <PremiumModal motivo={bloqueio} onClose={() => setBloqueio(null)} />
             <ConfirmModal
                 isOpen={isConfirmOpen}
                 title="Finalizar simulado"
