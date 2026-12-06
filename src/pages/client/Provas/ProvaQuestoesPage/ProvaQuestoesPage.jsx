@@ -8,6 +8,7 @@ import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
 import QuestionListItem from '../../../../components/client/QuestionListItem/QuestionListItem';
 import { provaPath } from '../../../../utils/slug';
+import { aulasPath } from '../../../../utils/aulas';
 import { provaDescription, provaJsonLd } from '../../../../utils/seo';
 
 const QUANTITY = 10;
@@ -19,6 +20,8 @@ const ProvaQuestoesPage = () => {
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
     const [totalItens, setTotalItens] = useState(0);
+    const [provaComAulas, setProvaComAulas] = useState(null);
+    const temAulas = provaComAulas === provaId;
     const totalPages = Math.ceil(totalItens / QUANTITY);
 
     useEffect(() => {
@@ -31,6 +34,12 @@ const ProvaQuestoesPage = () => {
             }
         };
         fetchProva();
+    }, [provaId]);
+
+    useEffect(() => {
+        publicQuestoesApi.getAulasProva(provaId)
+            .then((response) => setProvaComAulas(response.object?.aulas?.length > 0 ? provaId : null))
+            .catch(() => setProvaComAulas(null));
     }, [provaId]);
 
     useEffect(() => {
@@ -71,6 +80,7 @@ const ProvaQuestoesPage = () => {
                         </p>
                     </div>
                     <div className="d-flex flex-wrap gap-2">
+                        {temAulas && <Link to={aulasPath(provaId)} className="btn btn-outline-primary"><i className="bi bi-mortarboard me-1" aria-hidden="true"></i>Aulas</Link>}
                         <Link to={`/praticar?codigoProva=${provaId}`} className="btn btn-outline-primary">Resolver em sequência</Link>
                         <Link to={`/simulados/prova/${provaId}`} className="btn btn-primary">Fazer simulado</Link>
                     </div>

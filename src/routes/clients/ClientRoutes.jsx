@@ -11,6 +11,8 @@ import ValidateAccountPage from '../../pages/common/ValidateAccountPage/Validate
 import HomePage from '../../pages/client/Home/HomePage';
 import ProvasPage from '../../pages/client/Provas/ProvasPage/ProvasPage';
 import ProvaQuestoesPage from '../../pages/client/Provas/ProvaQuestoesPage/ProvaQuestoesPage';
+import ProvaAulasPage from '../../pages/client/Provas/ProvaAulasPage/ProvaAulasPage';
+import AulaPage from '../../pages/client/Provas/AulaPage/AulaPage';
 import ProvasTipoPage from '../../pages/client/Provas/ProvasTipoPage/ProvasTipoPage';
 import tiposProva from '../../pages/client/Provas/ProvasPage/tiposProva';
 import QuestoesPage from '../../pages/client/Questoes/QuestoesPage/QuestoesPage';
@@ -70,12 +72,14 @@ const ClientRoutes = () => {
                 {tiposProva.map((tipo) => <Route key={tipo.descricao} path={tipoPath(tipo.descricao)} element={<ProvasTipoPage key={tipo.descricao} tipo={tipo} />} />)}
                 <Route path="/provas/:provaId" element={<ProvaQuestoesPage />} />
                 <Route path="/provas/:provaId/:slug" element={<ProvaQuestoesPage />} />
+                <Route path="/provas/:provaId/aulas" element={<ProvaAulasPage />} />
                 <Route path="/questoes" element={<QuestoesPage />} />
                 <Route path="/questoes/:id" element={<QuestaoPublicaPage />} />
                 <Route path="/questoes/:id/:slug" element={<QuestaoPublicaPage />} />
                 <Route element={<PrivateRoute />}>
                     <Route path="/praticar" element={<PraticarPage />} />
                     <Route path="/simulados" element={<SimuladosPage />} />
+                    <Route path="/provas/:provaId/aulas/:temaId" element={<AulaPage />} />
                     <Route path="/simulados/prova/:provaId" element={<SimuladoPage />} />
                     <Route path="/simulados/resultado/:id" element={<SimuladoResultadoPage />} />
                     <Route path="/avaliacoes/:id" element={<AvaliacaoResponderPage />} />

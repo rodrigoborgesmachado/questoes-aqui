@@ -15,7 +15,7 @@ const beneficios = [
     { texto: 'Questões por dia', gratuito: '20', premium: 'Ilimitadas' },
     { texto: 'Simulados com cronômetro e relatório', gratuito: false, premium: true },
     { texto: 'Comentários e resoluções completos', gratuito: 'Prévia', premium: true },
-    { texto: 'Aulas dos temas que mais caem em cada prova', gratuito: false, premium: 'Em breve' },
+    { texto: 'Aulas dos temas que mais caem em cada prova', gratuito: false, premium: true },
     { texto: 'Sem anúncios', gratuito: false, premium: true },
 ];
 

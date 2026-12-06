@@ -20,6 +20,11 @@ const publicQuestoesApi = {
         const response = await api.get('/PublicQuestoes/questao-by-id', { params: { id } });
         return response.data;
     },
+
+    getAulasProva: async (codigoProva) => {
+        const response = await api.get('/PublicQuestoes/aulas-prova', { params: { codigoProva, ampliar: false } });
+        return response.data;
+    },
 };
 
 export default publicQuestoesApi;
