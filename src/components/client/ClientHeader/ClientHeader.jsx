@@ -5,8 +5,9 @@ import { toast } from 'react-toastify';
 import { logout, selectUserFoto, selectUserName, setUserView } from '../../../services/redux/authSlice';
 import { ehApp } from '../../../services/plataforma';
 import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
-import { applyColor, applyTheme, getStoredColor, getStoredTheme, themeColors } from '../../../utils/themeMode';
+import { applyColor, applyTheme, corLiberada, getStoredColor, getStoredTheme, themeColors } from '../../../utils/themeMode';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
+import { PremiumModal } from '../Assinatura/PremiumConvite';
 
 const tipoMenuItems = ['IFTM', 'UFU'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, tipo }));
 const enemProvasItem = { path: '/provas?tipos=ENEM', label: 'Provas do ENEM', icon: 'bi-journal-text', tipo: 'ENEM' };
@@ -57,15 +58,23 @@ const ClientHeader = () => {
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
     const isAdmin = useSelector((state) => state.auth.isAdmin);
     const isPremium = useSelector(selectIsPremium);
+    const assinaturaCarregada = useSelector((state) => state.assinatura.carregada);
     const [theme, setTheme] = useState(() => getStoredTheme());
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isEnemMenuOpen, setIsEnemMenuOpen] = useState(false);
     const [color, setColor] = useState(() => getStoredColor());
     const [isColorMenuOpen, setIsColorMenuOpen] = useState(false);
+    const [isTemaPremiumOpen, setIsTemaPremiumOpen] = useState(false);
     const enemMenuRef = useRef(null);
     const colorMenuRef = useRef(null);
     const app = ehApp();
+
+    useEffect(() => {
+        if ((!isAuthenticated || assinaturaCarregada) && !corLiberada(color, isPremium)) {
+            setColor(applyColor());
+        }
+    }, [isAuthenticated, assinaturaCarregada, isPremium, color]);
 
     useEffect(() => {
         if (!isColorMenuOpen) {
@@ -125,8 +134,12 @@ const ClientHeader = () => {
     };
 
     const switchColor = (nextColor) => {
-        setColor(applyColor(nextColor));
         setIsColorMenuOpen(false);
+        if (!corLiberada(nextColor, isPremium)) {
+            setIsTemaPremiumOpen(true);
+            return;
+        }
+        setColor(applyColor(nextColor));
     };
 
     const handleAdminView = () => {
@@ -165,7 +178,7 @@ const ClientHeader = () => {
                                     {themeColors.map((item) => (
                                         <button key={item.id} type="button" data-cor={item.id} className={`client-color-option${item.id === color ? ' active' : ''}`} onClick={() => switchColor(item.id)} aria-pressed={item.id === color}>
                                             <span className="client-color-swatch" aria-hidden="true">{item.icone}</span>
-                                            <span className="small text-truncate">{item.nome}</span>
+                                            <span className="small text-truncate">{!corLiberada(item.id, isPremium) && <i className="bi bi-lock-fill me-1" title="Exclusivo Premium" aria-label="Exclusivo Premium"></i>}{item.nome}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -267,6 +280,7 @@ const ClientHeader = () => {
                     </div>
                 </div>
             </nav>
+            <PremiumModal motivo={isTemaPremiumOpen ? 'tema' : null} onClose={() => setIsTemaPremiumOpen(false)} />
         </header>
     );
 };

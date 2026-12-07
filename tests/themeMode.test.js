@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyColor, getStoredColor, normalizeColor, showColor, themeColors } from '../src/utils/themeMode.js';
+import { applyColor, corLiberada, getStoredColor, normalizeColor, showColor, themeColors } from '../src/utils/themeMode.js';
 
 const storage = new Map();
 const attributes = new Map([['data-bs-theme', 'dark']]);
@@ -41,4 +41,13 @@ test('showing the default color removes the attribute without changing the store
     assert.equal(showColor('padrao'), 'padrao');
     assert.equal(attributes.has('data-cor'), false);
     assert.equal(getStoredColor(), 'neve');
+});
+
+test('premium color themes are only released to premium users', () => {
+    assert.deepEqual(themeColors.filter((item) => item.premium).map((item) => item.id), ['galaxia', 'biblioteca', 'fundo-do-mar', 'vulcao', 'arco-iris', 'castelo', 'selva', 'cristais', 'cyberpunk', 'espaco-profundo']);
+    assert.equal(corLiberada('galaxia', false), false);
+    assert.equal(corLiberada('galaxia', true), true);
+    assert.equal(corLiberada('oceano', false), true);
+    assert.equal(corLiberada('padrao', false), true);
+    assert.equal(corLiberada('inexistente', false), true);
 });

@@ -10,6 +10,7 @@ const textos = {
     comentario: { titulo: 'Comentário completo no Premium', texto: 'Assine o Premium para ler a resolução comentada completa de todas as questões.' },
     aula: { titulo: 'Aulas são Premium', texto: 'Estude os temas que mais caem nesta prova com material, vídeo e questões para praticar assinando o Premium.' },
     material: { titulo: 'Material completo no Premium', texto: 'Assine o Premium para ler o material completo e assistir ao vídeo de todos os temas.' },
+    tema: { titulo: 'Tema exclusivo do Premium', texto: 'Assine o Premium para usar todos os temas de cores e estudar do seu jeito, sem anúncios.' },
 };
 
 const PremiumConvite = ({ motivo, compacto = false }) => {
