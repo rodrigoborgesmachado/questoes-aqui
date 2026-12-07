@@ -10,11 +10,14 @@ import Seo from '../../../../components/common/Seo/Seo';
 import MateriaisApoio from '../../../../components/client/MateriaisApoio/MateriaisApoio';
 import { provaPath } from '../../../../utils/slug';
 import { ABAS_UFU, abaUfu } from '../../../../utils/vestibularUfu';
+import { ABAS_IFTM, abaIftm } from '../../../../utils/processoSeletivoIftm';
 import tiposProva from './tiposProva';
 import './ProvasPage.css';
 
 const VestibularesUfu = lazy(() => import('./VestibularesUfu'));
 const NotasCorteUfu = lazy(() => import('./NotasCorteUfu'));
+const ProcessosIftm = lazy(() => import('./ProcessosIftm'));
+const NotasCorteIftm = lazy(() => import('./NotasCorteIftm'));
 
 const seoDescription = 'Provas anteriores do ENEM, vestibulares e concursos organizadas por tipo e banca. Veja as questões, resolva em sequência ou faça um simulado.';
 
@@ -30,7 +33,8 @@ const ProvasPage = () => {
     const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const showTipos = !bancasFilter && !tiposFilter && !searchParams.get('todas') && !searchParams.get('page');
     const isUfu = tiposFilter === 'UFU';
-    const aba = isUfu ? abaUfu(searchParams.get('aba')) : 'provas';
+    const isIftm = tiposFilter === 'IFTM';
+    const aba = isUfu ? abaUfu(searchParams.get('aba')) : isIftm ? abaIftm(searchParams.get('aba')) : 'provas';
     const [items, setItems] = useState([]);
     const [totalItens, setTotalItens] = useState(0);
     const [bancas, setBancas] = useState([]);
@@ -165,9 +169,9 @@ const ProvasPage = () => {
         );
     }
 
-    const abasUfu = isUfu && (
+    const abasTipo = (isUfu || isIftm) && (
         <ul className="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-4">
-            {ABAS_UFU.map((item) => (
+            {(isUfu ? ABAS_UFU : ABAS_IFTM).map((item) => (
                 <li key={item.id} className="nav-item">
                     <button type="button" className={`nav-link text-nowrap ${aba === item.id ? 'active' : ''}`} aria-current={aba === item.id ? 'page' : undefined} onClick={() => handleAbaChange(item.id)}>
                         <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
@@ -185,12 +189,13 @@ const ProvasPage = () => {
                     <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Tipos de prova
                 </Link>
                 <div className="mb-4">
-                    <h1 className="h3 mb-1">Provas da UFU</h1>
-                    <p className="text-body-secondary mb-0">Vestibulares anteriores e notas de corte da Universidade Federal de Uberlândia.</p>
+                    <h1 className="h3 mb-1">{isUfu ? 'Provas da UFU' : 'Provas do IFTM'}</h1>
+                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores e notas de corte da Universidade Federal de Uberlândia.' : 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.'}</p>
                 </div>
-                {abasUfu}
+                {abasTipo}
                 <Suspense fallback={<p role="status">Carregando...</p>}>
-                    {aba === 'vestibulares' ? <VestibularesUfu /> : <NotasCorteUfu />}
+                    {isUfu && (aba === 'vestibulares' ? <VestibularesUfu /> : <NotasCorteUfu />)}
+                    {isIftm && (aba === 'processos' ? <ProcessosIftm /> : <NotasCorteIftm />)}
                 </Suspense>
             </>
         );
@@ -219,7 +224,7 @@ const ProvasPage = () => {
                 </div>
             </div>
 
-            {abasUfu}
+            {abasTipo}
 
             <div className="row g-3">
                 {items.map((item) => {
