@@ -12,7 +12,7 @@ import { getItensSessao, getResumoResultado, registrarResposta, registrarVisita 
 import { registrarEvento } from '../../../services/analytics';
 import { registrarRespondida, selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { PremiumModal } from '../../../components/client/Assinatura/PremiumConvite';
-import { codigoBloqueio, LIMITE_DIARIO } from '../../../utils/assinatura';
+import { codigoBloqueio, LIMITE_DIARIO, limiteDiarioAtingido } from '../../../utils/assinatura';
 
 const FILTER_KEYS = ['id', 'codigoProva', 'tipo', 'randon', 'materias', 'bancas', 'tipos', 'provas', 'assuntos'];
 
@@ -36,6 +36,7 @@ const PraticarPage = () => {
     const respondidasHoje = useSelector((state) => state.assinatura.respondidasHoje);
     const limiteDiario = useSelector((state) => state.assinatura.limite);
     const [bloqueio, setBloqueio] = useState(null);
+    const limiteAtingido = limiteDiarioAtingido(isPremium, respondidasHoje, limiteDiario);
 
     useEffect(() => {
         startedAt.current = Date.now();
@@ -67,6 +68,12 @@ const PraticarPage = () => {
         };
         fetchQuestao();
     }, [page, filters, dispatch]);
+
+    useEffect(() => {
+        if (questao && limiteAtingido && !answer) {
+            setBloqueio('limite');
+        }
+    }, [questao, limiteAtingido, answer]);
 
     const handleSelect = async (resposta) => {
         if (answer) {
@@ -145,7 +152,7 @@ const PraticarPage = () => {
             {questao && !isFinished && (
                 <div className="card border-0 shadow-sm">
                     <div className="card-body p-4">
-                        <QuestionView questao={questao} selectedCode={answer?.selectedCode} correctCode={answer?.correctCode} disabled={Boolean(answer)} onSelect={handleSelect} />
+                        <QuestionView questao={questao} selectedCode={answer?.selectedCode} correctCode={answer?.correctCode} disabled={Boolean(answer) || limiteAtingido} onSelect={handleSelect} />
                         {answer && (
                             <div className={`alert ${answer.certa ? 'alert-success' : 'alert-danger'} d-flex align-items-center gap-2 mt-4 mb-0`} role="status">
                                 <i className={`bi ${answer.certa ? 'bi-emoji-smile' : 'bi-emoji-frown'} fs-5`} aria-hidden="true"></i>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codigoBloqueio, cpfValido, ehPremium, LIMITE_DIARIO, montarPlanos, PREMIUM_REQUIRED, somenteDigitos } from '../src/utils/assinatura.js';
+import { codigoBloqueio, cpfValido, ehPremium, LIMITE_DIARIO, limiteDiarioAtingido, montarPlanos, PREMIUM_REQUIRED, somenteDigitos } from '../src/utils/assinatura.js';
 
 test('only 403 responses with a known code block the user', () => {
     assert.equal(codigoBloqueio({ response: { status: 403, data: { message: PREMIUM_REQUIRED } } }), PREMIUM_REQUIRED);
@@ -39,4 +39,12 @@ test('admins and active subscriptions are premium', () => {
     assert.equal(ehPremium({ active: false }, true), true);
     assert.equal(ehPremium({ active: false }, false), false);
     assert.equal(ehPremium(null, false), false);
+});
+
+test('daily limit only blocks free users that already reached it', () => {
+    assert.equal(limiteDiarioAtingido(false, 20, 20), true);
+    assert.equal(limiteDiarioAtingido(false, 21, 20), true);
+    assert.equal(limiteDiarioAtingido(false, 19, 20), false);
+    assert.equal(limiteDiarioAtingido(false, null, 20), false);
+    assert.equal(limiteDiarioAtingido(true, 20, 20), false);
 });

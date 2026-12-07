@@ -42,3 +42,5 @@ export const montarPlanos = (ofertas = []) => {
 };
 
 export const ehPremium = (assinatura, isAdmin) => Boolean(isAdmin || assinatura?.active);
+
+export const limiteDiarioAtingido = (isPremium, respondidasHoje, limite) => !isPremium && respondidasHoje !== null && respondidasHoje >= limite;
