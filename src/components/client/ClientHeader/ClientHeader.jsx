@@ -21,6 +21,7 @@ const menuItems = [
     ...tipoMenuItems,
     { path: '/provas', label: 'Provas' },
     { path: '/questoes', label: 'Questões' },
+    { path: '/materias', label: 'Matérias' },
     sisuMenuItem,
     { path: '/simulados', label: 'Simulados' },
 ];
@@ -30,6 +31,7 @@ const publicMenuItems = [
     ...tipoMenuItems,
     { path: '/provas', label: 'Provas' },
     { path: '/questoes', label: 'Questões' },
+    { path: '/materias', label: 'Matérias' },
     sisuMenuItem,
     { path: '/sobre', label: 'Sobre' },
 ];

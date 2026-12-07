@@ -17,6 +17,8 @@ import ProvasTipoPage from '../../pages/client/Provas/ProvasTipoPage/ProvasTipoP
 import tiposProva from '../../pages/client/Provas/ProvasPage/tiposProva';
 import QuestoesPage from '../../pages/client/Questoes/QuestoesPage/QuestoesPage';
 import QuestaoPublicaPage from '../../pages/client/Questoes/QuestaoPublicaPage/QuestaoPublicaPage';
+import MateriasPage from '../../pages/client/Materias/MateriasPage/MateriasPage';
+import TemaPage from '../../pages/client/Materias/TemaPage/TemaPage';
 import PraticarPage from '../../pages/client/Praticar/PraticarPage';
 import SimuladosPage from '../../pages/client/Simulados/SimuladosPage/SimuladosPage';
 import SimuladoPage from '../../pages/client/Simulados/SimuladoPage/SimuladoPage';
@@ -76,6 +78,9 @@ const ClientRoutes = () => {
                 <Route path="/questoes" element={<QuestoesPage />} />
                 <Route path="/questoes/:id" element={<QuestaoPublicaPage />} />
                 <Route path="/questoes/:id/:slug" element={<QuestaoPublicaPage />} />
+                <Route path="/materias" element={<MateriasPage />} />
+                <Route path="/materias/:temaId" element={<TemaPage />} />
+                <Route path="/materias/:temaId/:slug" element={<TemaPage />} />
                 <Route element={<PrivateRoute />}>
                     <Route path="/praticar" element={<PraticarPage />} />
                     <Route path="/simulados" element={<SimuladosPage />} />

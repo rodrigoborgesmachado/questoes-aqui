@@ -8,6 +8,7 @@ export const menuGroups = [
             { path: 'relatorios', label: 'Relatórios', icon: 'bi-bar-chart' },
             { path: 'provas', label: 'Provas', icon: 'bi-book' },
             { path: 'questoes', label: 'Questões', icon: 'bi-folder' },
+            { path: 'temas', label: 'Matérias e temas', icon: 'bi-diagram-3' },
             { path: 'reportes-questoes', label: 'Reportes de questões', icon: 'bi-flag' },
             { path: 'avaliacoes', label: 'Avaliações', icon: 'bi-clipboard-check' },
             { path: 'respostas-avaliacoes', label: 'Respostas das Avaliações', icon: 'bi-ui-checks' },

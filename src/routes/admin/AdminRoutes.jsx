@@ -33,6 +33,9 @@ import PostagensListPage from '../../pages/Admin/Postagens/PostagensListPage/Pos
 import PostagemForm from '../../pages/Admin/Postagens/PostagemForm/PostagemForm';
 import ProjetosListPage from '../../components/admin/Projetos/ProjetosListPage';
 import ProjetoForm from '../../components/admin/Projetos/ProjetoForm';
+import TemasListPage from '../../components/admin/Temas/TemasListPage';
+import TemaForm from '../../components/admin/Temas/TemaForm';
+import MaterialTemaForm from '../../components/admin/Temas/MaterialTemaForm';
 
 const AdminRoutes = () => (
   <AdminLayout>
@@ -65,6 +68,10 @@ const AdminRoutes = () => (
       <Route path="/projetos" element={<ProjetosListPage />} />
       <Route path="/projetos/novo" element={<ProjetoForm />} />
       <Route path="/projetos/:id/editar" element={<ProjetoForm />} />
+      <Route path="/temas" element={<TemasListPage />} />
+      <Route path="/temas/novo" element={<TemaForm />} />
+      <Route path="/temas/:id/editar" element={<TemaForm />} />
+      <Route path="/temas/:id/material" element={<MaterialTemaForm />} />
       <Route path="/historico-tabuada-divertida" element={<HistoricoTabuadaDivertidaListPage />} />
       <Route path="/tabuada-divertida" element={<Navigate to="dashboard" replace />} />
       <Route path="/tabuada-divertida/dashboard" element={<DashboardTabuadaDivertidaPage />} />

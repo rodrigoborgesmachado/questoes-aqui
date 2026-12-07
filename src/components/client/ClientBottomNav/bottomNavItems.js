@@ -1,4 +1,4 @@
-export const MAIS_PATHS = ['/mais', '/sobre', '/privacidade', '/termos', '/contato', '/ranking'];
+export const MAIS_PATHS = ['/mais', '/materias', '/sobre', '/privacidade', '/termos', '/contato', '/ranking'];
 
 const inicio = { path: '/', label: 'Início', icon: 'bi-house', isActive: (path) => path === '/' };
 const provas = { path: '/provas', label: 'Provas', icon: 'bi-journal-text', isActive: (path) => path === '/provas' || path.startsWith('/provas/') };
@@ -12,6 +12,10 @@ export const getBottomNavItems = (isAuthenticated) => [inicio, provas, questoes,
 export const isFocusPath = (path) => path.startsWith('/simulados/prova/') || /^\/avaliacoes\/[^/]+$/.test(path);
 
 export const getMaisGroups = (isAuthenticated) => [
+    {
+        title: 'Estudar',
+        links: [{ path: '/materias', label: 'Matérias e temas', icon: 'bi-diagram-3' }],
+    },
     {
         title: 'Provas por tipo',
         links: ['ENEM', 'IFTM', 'UFU'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, icon: 'bi-journal-bookmark' })),

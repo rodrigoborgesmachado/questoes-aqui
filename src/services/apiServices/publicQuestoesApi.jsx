@@ -25,6 +25,21 @@ const publicQuestoesApi = {
         const response = await api.get('/PublicQuestoes/aulas-prova', { params: { codigoProva, ampliar: false } });
         return response.data;
     },
+
+    getIncidenciaTemas: async (params) => {
+        const response = await api.get('/PublicQuestoes/incidencia-temas', { params });
+        return response.data;
+    },
+
+    getQuestoesTema: async (params) => {
+        const response = await api.get('/PublicQuestoes/questoes-tema', { params });
+        return response.data;
+    },
+
+    getMaterialTema: async (codigoTema) => {
+        const response = await api.get('/PublicQuestoes/material-tema', { params: { codigoTema } });
+        return response.data;
+    },
 };
 
 export default publicQuestoesApi;

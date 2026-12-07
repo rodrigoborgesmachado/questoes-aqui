@@ -1,7 +1,7 @@
 import axios from 'axios';
 import api from './serviceApi';
 
-export const PEDIDOS_OFERTAS_URL = 'https://api-pedido.sunsalesystem.com.br/public/questoes-aqui/offers';
+export const PEDIDOS_OFERTAS_URL = `${import.meta.env.PROD ? 'https://api-pedido.sunsalesystem.com.br' : 'https://localhost:7157'}/public/questoes-aqui/offers`;
 
 const assinaturasApi = {
     assinar: async (offerKey, cpf) => {

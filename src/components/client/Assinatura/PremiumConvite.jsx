@@ -9,6 +9,7 @@ const textos = {
     limite: { titulo: 'Você chegou ao limite de hoje', texto: 'No plano gratuito são 20 questões por dia. Assine o Premium para resolver questões ilimitadas, sem anúncios.' },
     comentario: { titulo: 'Comentário completo no Premium', texto: 'Assine o Premium para ler a resolução comentada completa de todas as questões.' },
     aula: { titulo: 'Aulas são Premium', texto: 'Estude os temas que mais caem nesta prova com material, vídeo e questões para praticar assinando o Premium.' },
+    material: { titulo: 'Material completo no Premium', texto: 'Assine o Premium para ler o material completo e assistir ao vídeo de todos os temas.' },
 };
 
 const PremiumConvite = ({ motivo, compacto = false }) => {
