@@ -5,8 +5,10 @@ import { toast } from 'react-toastify';
 import comentariosQuestoesApi from '../../../services/apiServices/comentariosQuestoesApi';
 import ConfirmModal from '../../common/Modals/ConfirmModal/ConfirmModal';
 import PremiumConvite from '../Assinatura/PremiumConvite';
+import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
+import { codigoBloqueio, PREMIUM_REQUIRED } from '../../../utils/assinatura';
 import { getLoginUrl, putDateOnPattern } from '../../../utils/functions';
-import { appendComments, MAX_COMMENT_LENGTH, toCommentText, validateComment } from './commentUtils';
+import { appendComments, commentFormState, MAX_COMMENT_LENGTH, toCommentText, validateComment } from './commentUtils';
 
 const PAGE_SIZE = 10;
 
@@ -14,6 +16,9 @@ const QuestionComments = ({ questaoId }) => {
     const location = useLocation();
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
     const userName = useSelector((state) => state.auth.name);
+    const isPremium = useSelector(selectIsPremium);
+    const assinaturaCarregada = useSelector((state) => state.assinatura.carregada);
+    const formState = commentFormState(isAuthenticated, isPremium, assinaturaCarregada);
     const [comentarios, setComentarios] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -64,8 +69,8 @@ const QuestionComments = ({ questaoId }) => {
             setComentarios((previous) => [{ codigo, comentario, codigoQuestao, codigoUsuario, created, nomeUsuario: userName, canEdit: true }, ...previous]);
             setTotal((previous) => previous + 1);
             setTexto('');
-        } catch {
-            toast.error('Erro ao enviar o comentário.');
+        } catch (error) {
+            toast.error(codigoBloqueio(error) === PREMIUM_REQUIRED ? 'Comentar é exclusivo do Premium.' : 'Erro ao enviar o comentário.');
         } finally {
             setIsSending(false);
         }
@@ -93,7 +98,7 @@ const QuestionComments = ({ questaoId }) => {
                 <i className="bi bi-chat-left-text me-2" aria-hidden="true"></i>Comentários{total > 0 ? ` (${total})` : ''}
             </h2>
 
-            {isAuthenticated ? (
+            {formState === 'form' && (
                 <form className="mb-4" onSubmit={handleSubmit}>
                     <label htmlFor="question-comment-text" className="visually-hidden">Seu comentário</label>
                     <textarea
@@ -112,7 +117,11 @@ const QuestionComments = ({ questaoId }) => {
                         </button>
                     </div>
                 </form>
-            ) : (
+            )}
+            {formState === 'premium' && (
+                <div className="alert alert-light border mb-4"><PremiumConvite motivo="comentar" compacto /></div>
+            )}
+            {formState === 'login' && (
                 <div className="alert alert-light border small mb-4">
                     <Link to={getLoginUrl(`${location.pathname}${location.search}`)}>Entre na sua conta</Link> para comentar.
                 </div>
