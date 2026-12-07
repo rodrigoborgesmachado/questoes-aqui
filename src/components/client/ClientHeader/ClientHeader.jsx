@@ -8,10 +8,12 @@ import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { applyColor, applyTheme, getStoredColor, getStoredTheme, themeColors } from '../../../utils/themeMode';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
 
-const tipoMenuItems = ['IFTM', 'UFU', 'ENEM'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, tipo }));
-const sisuMenuItem = {
-    path: '/sisu', label: 'Sisu', children: [
-        { path: '/sisu/notas-de-corte', label: 'Notas de corte', icon: 'bi-mortarboard' },
+const tipoMenuItems = ['IFTM', 'UFU'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, tipo }));
+const enemProvasItem = { path: '/provas?tipos=ENEM', label: 'Provas do ENEM', icon: 'bi-journal-text', tipo: 'ENEM' };
+const enemMenuItem = {
+    path: '/enem', label: 'ENEM', children: [
+        enemProvasItem,
+        { path: '/sisu/notas-de-corte', label: 'Notas de corte do Sisu', icon: 'bi-mortarboard' },
         { path: '/sisu/calculadora-enem', label: 'Calculadora ENEM', icon: 'bi-calculator' },
     ],
 };
@@ -19,20 +21,20 @@ const sisuMenuItem = {
 const menuItems = [
     { path: '/', label: 'Início', end: true },
     ...tipoMenuItems,
+    enemMenuItem,
     { path: '/provas', label: 'Provas' },
     { path: '/questoes', label: 'Questões' },
     { path: '/materias', label: 'Matérias' },
-    sisuMenuItem,
     { path: '/simulados', label: 'Simulados' },
 ];
 
 const publicMenuItems = [
     { path: '/', label: 'Início', end: true },
     ...tipoMenuItems,
+    enemMenuItem,
     { path: '/provas', label: 'Provas' },
     { path: '/questoes', label: 'Questões' },
     { path: '/materias', label: 'Matérias' },
-    sisuMenuItem,
     { path: '/sobre', label: 'Sobre' },
 ];
 
@@ -47,9 +49,9 @@ const ClientHeader = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
-    const activeTipo = location.pathname === '/provas' ? tipoMenuItems.find((item) => item.tipo === new URLSearchParams(location.search).get('tipos'))?.tipo : undefined;
+    const activeTipo = location.pathname === '/provas' ? [...tipoMenuItems, enemProvasItem].find((item) => item.tipo === new URLSearchParams(location.search).get('tipos'))?.tipo : undefined;
     const isProvasActive = (location.pathname === '/provas' || location.pathname.startsWith('/provas/')) && !activeTipo;
-    const isSisuActive = location.pathname.startsWith('/sisu/');
+    const isEnemActive = activeTipo === 'ENEM' || location.pathname.startsWith('/sisu/');
     const userName = useSelector(selectUserName);
     const userFoto = useSelector(selectUserFoto);
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
@@ -58,10 +60,10 @@ const ClientHeader = () => {
     const [theme, setTheme] = useState(() => getStoredTheme());
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-    const [isSisuMenuOpen, setIsSisuMenuOpen] = useState(false);
+    const [isEnemMenuOpen, setIsEnemMenuOpen] = useState(false);
     const [color, setColor] = useState(() => getStoredColor());
     const [isColorMenuOpen, setIsColorMenuOpen] = useState(false);
-    const sisuMenuRef = useRef(null);
+    const enemMenuRef = useRef(null);
     const colorMenuRef = useRef(null);
     const app = ehApp();
 
@@ -89,18 +91,18 @@ const ClientHeader = () => {
     }, [isColorMenuOpen]);
 
     useEffect(() => {
-        if (!isSisuMenuOpen) {
+        if (!isEnemMenuOpen) {
             return;
         }
         const onPointerDown = (event) => {
-            if (!sisuMenuRef.current?.contains(event.target)) {
-                setIsSisuMenuOpen(false);
+            if (!enemMenuRef.current?.contains(event.target)) {
+                setIsEnemMenuOpen(false);
             }
         };
         const onKeyDown = (event) => {
             if (event.key === 'Escape') {
-                setIsSisuMenuOpen(false);
-                sisuMenuRef.current?.querySelector('button')?.focus();
+                setIsEnemMenuOpen(false);
+                enemMenuRef.current?.querySelector('button')?.focus();
             }
         };
         document.addEventListener('pointerdown', onPointerDown);
@@ -109,12 +111,12 @@ const ClientHeader = () => {
             document.removeEventListener('pointerdown', onPointerDown);
             document.removeEventListener('keydown', onKeyDown);
         };
-    }, [isSisuMenuOpen]);
+    }, [isEnemMenuOpen]);
 
     const closeMenus = () => {
         setIsMenuOpen(false);
         setIsUserMenuOpen(false);
-        setIsSisuMenuOpen(false);
+        setIsEnemMenuOpen(false);
         setIsColorMenuOpen(false);
     };
 
@@ -232,13 +234,13 @@ const ClientHeader = () => {
                     <div className={`collapse navbar-collapse ${isMenuOpen ? 'show' : ''}${app ? ' d-none' : ''}`}>
                         <ul className="navbar-nav me-auto ms-lg-4 gap-lg-1" onClick={closeMenus}>
                             {(isAuthenticated ? menuItems : publicMenuItems).map((item) => {
-                                if (item === sisuMenuItem) {
+                                if (item === enemMenuItem) {
                                     return (
-                                        <li key={item.path} className="nav-item dropdown" ref={sisuMenuRef}>
-                                            <button type="button" className={`nav-link dropdown-toggle${isSisuActive ? ' active' : ''}`} aria-expanded={isSisuMenuOpen} aria-controls="client-sisu-links" onClick={(event) => { event.stopPropagation(); setIsSisuMenuOpen((previous) => !previous); setIsUserMenuOpen(false); }}>Sisu</button>
-                                            {isSisuMenuOpen && (
-                                                <ul id="client-sisu-links" className="dropdown-menu show shadow">
-                                                    {item.children.map((child) => <li key={child.path}><Link to={child.path} className={`dropdown-item${location.pathname === child.path ? ' active' : ''}`} aria-current={location.pathname === child.path ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>)}
+                                        <li key={item.path} className="nav-item dropdown" ref={enemMenuRef}>
+                                            <button type="button" className={`nav-link dropdown-toggle${isEnemActive ? ' active' : ''}`} aria-expanded={isEnemMenuOpen} aria-controls="client-enem-links" onClick={(event) => { event.stopPropagation(); setIsEnemMenuOpen((previous) => !previous); setIsUserMenuOpen(false); }}>{item.label}</button>
+                                            {isEnemMenuOpen && (
+                                                <ul id="client-enem-links" className="dropdown-menu show shadow">
+                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo : location.pathname === child.path; return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
                                                 </ul>
                                             )}
                                         </li>
