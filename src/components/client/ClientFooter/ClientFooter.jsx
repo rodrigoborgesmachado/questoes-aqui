@@ -18,6 +18,7 @@ const ClientFooter = () => (
                     <h2 className="h6 mb-3">Para estudar</h2>
                     <ul className="list-unstyled d-flex flex-column gap-2 small mb-0">
                         <li><Link to="/questoes" className="link-secondary">Banco de questões</Link></li>
+                        <li><Link to="/materias" className="link-secondary">Matérias</Link></li>
                         <li><Link to="/provas" className="link-secondary">Provas anteriores</Link></li>
                         <li><Link to="/sisu/notas-de-corte" className="link-secondary">Notas de corte do Sisu</Link></li>
                         <li><Link to="/sisu/calculadora-enem" className="link-secondary">Calculadora ENEM</Link></li>
