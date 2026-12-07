@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
+import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
 import provaApi from '../../../../services/apiServices/provaApi';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import Pagination from '../../../../components/common/Pagination/Pagination';
@@ -26,6 +27,7 @@ const QUANTITY = 12;
 const ProvasPage = () => {
     const dispatch = useDispatch();
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+    const isPremium = useSelector(selectIsPremium);
     const [searchParams, setSearchParams] = useSearchParams();
     const bancasFilter = searchParams.get('bancas') || '';
     const tiposFilter = searchParams.get('tipos') || '';
@@ -261,7 +263,7 @@ const ProvasPage = () => {
                                     <div className="d-flex flex-wrap gap-2 mt-auto">
                                         <Link to={provaPath(item)} className="btn btn-outline-secondary btn-sm">Ver questões</Link>
                                         <Link to={`/praticar?codigoProva=${item.Id}`} className="btn btn-outline-primary btn-sm">Resolver</Link>
-                                        <Link to={`/simulados/prova/${item.Id}`} className="btn btn-primary btn-sm">Simulado</Link>
+                                        <Link to={`/simulados/prova/${item.Id}`} className="btn btn-primary btn-sm">{!isPremium && <i className="bi bi-lock-fill me-1" title="Exclusivo Premium" aria-label="Exclusivo Premium"></i>}Simulado</Link>
                                         <MateriaisApoio prova={item} />
                                     </div>
                                 </div>

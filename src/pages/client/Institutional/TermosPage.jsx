@@ -55,6 +55,26 @@ function TermosPage() {
                     indícios de utilização indevida.
                 </p>
 
+                <h2 className='institutional-section-title'>Plano gratuito e assinatura Premium</h2>
+                <p className='institutional-paragraph'>
+                    O Questões Aqui pode ser usado gratuitamente, com anúncios e com limites: até 20 questões respondidas por dia,
+                    prévia dos comentários e resoluções, sem acesso a simulados, às aulas das provas, à participação nos
+                    comentários e a parte dos temas de cores.
+                </p>
+                <p className='institutional-paragraph'>
+                    A assinatura Premium libera esses recursos e remove os anúncios. Os planos, valores e períodos vigentes são
+                    os exibidos na página de planos no momento da contratação.
+                </p>
+                <ul className='institutional-list'>
+                    <li>A cobrança é feita pelo Sunsale Pedidos, sistema de pagamentos da SunSale System, com o processamento por um parceiro de pagamento.</li>
+                    <li>A assinatura é renovada automaticamente ao fim de cada período, até que a renovação seja cancelada.</li>
+                    <li>A renovação pode ser cancelada a qualquer momento na página de perfil. O acesso Premium continua até o fim do período já pago.</li>
+                    <li>Na primeira contratação, o usuário pode desistir em até 7 dias, conforme o Código de Defesa do Consumidor, solicitando o reembolso pelos canais de contato.</li>
+                    <li>Ao fim do período sem renovação, a conta volta ao plano gratuito, mantendo o histórico de respostas.</li>
+                    <li>Alterações de valores serão informadas com antecedência e valem a partir da renovação seguinte.</li>
+                    <li>O aplicativo Android não oferece contratação: a assinatura é feita pelo site e vale também no aplicativo.</li>
+                </ul>
+
                 <h2 className='institutional-section-title'>Propriedade intelectual</h2>
                 <p className='institutional-paragraph'>
                     A marca, identidade visual, estrutura técnica, código-fonte, layout, organização da base de dados e
@@ -116,7 +136,7 @@ function TermosPage() {
                     de alterações será considerada como aceitação dos novos termos.
                 </p>
 
-                <p className='institutional-paragraph'>Última atualização: 02/03/2026</p>
+                <p className='institutional-paragraph'>Última atualização: 07/12/2026</p>
 
                 <div className='institutional-cta'>
                     <Link className='btn btn-outline-primary' to='/privacidade'>Ver Política de Privacidade</Link>

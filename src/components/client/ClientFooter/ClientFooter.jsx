@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ehApp } from '../../../services/plataforma';
 
 const currentYear = new Date().getFullYear();
 
@@ -26,6 +27,7 @@ const ClientFooter = () => (
                     <h2 className="h6 mb-3">A plataforma</h2>
                     <ul className="list-unstyled d-flex flex-column gap-2 small mb-0">
                         <li><Link to="/sobre" className="link-secondary">Sobre</Link></li>
+                        {!ehApp() && <li><Link to="/planos" className="link-secondary">Planos Premium</Link></li>}
                         <li><Link to="/privacidade" className="link-secondary">Privacidade</Link></li>
                         <li><Link to="/termos" className="link-secondary">Termos</Link></li>
                         <li><Link to="/contato" className="link-secondary">Contato</Link></li>

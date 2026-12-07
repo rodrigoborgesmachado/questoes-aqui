@@ -15,7 +15,9 @@ const beneficios = [
     { texto: 'Questões por dia', gratuito: '20', premium: 'Ilimitadas' },
     { texto: 'Simulados com cronômetro e relatório', gratuito: false, premium: true },
     { texto: 'Comentários e resoluções completos', gratuito: 'Prévia', premium: true },
+    { texto: 'Comentar nas questões', gratuito: false, premium: true },
     { texto: 'Aulas dos temas que mais caem em cada prova', gratuito: false, premium: true },
+    { texto: 'Temas de cores', gratuito: 'Alguns', premium: 'Todos' },
     { texto: 'Sem anúncios', gratuito: false, premium: true },
 ];
 
@@ -85,7 +87,7 @@ const PlanosPage = () => {
 
     return (
         <div className="mx-auto" style={{ maxWidth: '960px' }}>
-            <Seo title="Planos" description="Assine o Questões Aqui Premium: questões ilimitadas, simulados, comentários completos, aulas por prova e sem anúncios." />
+            <Seo title="Planos" description="Assine o Questões Aqui Premium: questões ilimitadas, simulados, comentários completos, aulas por prova, todos os temas de cores e sem anúncios." />
             <div className="text-center mb-4">
                 <h1 className="h3 mb-2"><i className="bi bi-gem text-app-primary me-2" aria-hidden="true"></i>Questões Aqui Premium</h1>
                 <p className="text-body-secondary mb-0">Estude sem limites e sem anúncios. Cancele quando quiser.</p>

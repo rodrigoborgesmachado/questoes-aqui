@@ -17,7 +17,7 @@ const practiceItems = [
     { to: '/praticar?tipo=ENEM&randon=true', icon: 'bi-lightning-charge', title: 'Questões do ENEM', text: 'Treine com questões de edições anteriores e confira o gabarito após responder.', action: 'Praticar ENEM' },
     { to: '/praticar?tipo=IFTM&randon=true', icon: 'bi-bullseye', title: 'Questões do IFTM', text: 'Familiarize-se com as questões do processo seletivo do IFTM.', action: 'Praticar IFTM' },
     { to: RANDOM_PRACTICE, icon: 'bi-shuffle', title: 'Treino livre', text: 'Misture provas e assuntos para variar a sua sessão de estudo.', action: 'Sortear uma questão' },
-    { to: '/provas', icon: 'bi-stopwatch', title: 'Modo simulado', text: 'Escolha uma prova, acompanhe o cronômetro e veja o resultado ao finalizar.', action: 'Escolher uma prova' },
+    { to: '/provas', icon: 'bi-stopwatch', title: 'Modo simulado', text: 'No Premium, escolha uma prova, acompanhe o cronômetro e veja o resultado ao finalizar.', action: 'Escolher uma prova' },
 ];
 
 const exploreItems = [
@@ -231,7 +231,7 @@ const SimulationSummary = ({ simulations }) => (
                     <div className="mb-4">
                         <i className="bi bi-stopwatch fs-2 text-app-primary d-block mb-2" aria-hidden="true"></i>
                         <h3 className="h6">Que tal fazer seu primeiro simulado?</h3>
-                        <p className="small text-body-secondary mb-0">Aqui, o gabarito vem ao finalizar. Escolha uma prova para treinar com cronômetro e conferir seus acertos no final.</p>
+                        <p className="small text-body-secondary mb-0">Aqui, o gabarito vem ao finalizar. Escolha uma prova para treinar com cronômetro e conferir seus acertos no final. O simulado faz parte do Premium.</p>
                     </div>
                 )}
             </ResourceContent>
@@ -247,7 +247,7 @@ const GuestBenefits = () => (
             <h2 id="home-account-title" className="h5 mb-2">Sua evolução tem um lugar</h2>
             <p className="small text-body-secondary">Você pode consultar provas e questões sem entrar. Com uma conta, também pode:</p>
             <ul className="list-unstyled small mb-4">
-                {['Responder e guardar seu histórico.', 'Acompanhar o aproveitamento por matéria.', 'Consultar os resultados dos seus simulados.'].map((text) => (
+                {['Responder até 20 questões por dia e guardar seu histórico.', 'Acompanhar o aproveitamento por matéria.', 'Liberar simulados, comentários completos e aulas com o Premium.'].map((text) => (
                     <li key={text} className="d-flex gap-2 mb-2"><i className="bi bi-check2 text-app-primary" aria-hidden="true"></i>{text}</li>
                 ))}
             </ul>

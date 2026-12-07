@@ -45,6 +45,13 @@ function SobrePage() {
                     <li>Usuários que valorizam organização, clareza e acompanhamento estruturado do progresso.</li>
                 </ul>
 
+                <h2 className='institutional-section-title'>Gratuito e Premium</h2>
+                <p className='institutional-paragraph'>
+                    O Questões Aqui pode ser usado gratuitamente, com anúncios e até 20 questões por dia. Para quem quer
+                    intensificar a preparação, a assinatura Premium libera questões ilimitadas, simulados com cronômetro,
+                    comentários completos e aulas dos temas que mais caem em cada prova, sem anúncios.
+                </p>
+
                 <h2 className='institutional-section-title'>Tecnologia e evolução contínua</h2>
                 <p className='institutional-paragraph'>
                     A plataforma está em constante evolução. Trabalhamos continuamente em melhorias relacionadas à experiência

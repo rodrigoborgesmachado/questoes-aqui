@@ -1,4 +1,6 @@
-export const MAIS_PATHS = ['/mais', '/materias', '/sobre', '/privacidade', '/termos', '/contato', '/ranking'];
+import { ehApp } from '../../../services/plataforma.js';
+
+export const MAIS_PATHS = ['/mais', '/materias', '/sobre', '/privacidade', '/termos', '/contato', '/ranking', '/planos'];
 
 const inicio = { path: '/', label: 'Início', icon: 'bi-house', isActive: (path) => path === '/' };
 const provas = { path: '/provas', label: 'Provas', icon: 'bi-journal-text', isActive: (path) => path === '/provas' || path.startsWith('/provas/') };
@@ -34,6 +36,7 @@ export const getMaisGroups = (isAuthenticated) => [
     {
         title: 'A plataforma',
         links: [
+            ...(ehApp() ? [] : [{ path: '/planos', label: 'Planos Premium', icon: 'bi-gem' }]),
             { path: '/sobre', label: 'Sobre', icon: 'bi-info-circle' },
             { path: '/privacidade', label: 'Privacidade', icon: 'bi-shield-lock' },
             { path: '/termos', label: 'Termos', icon: 'bi-file-text' },

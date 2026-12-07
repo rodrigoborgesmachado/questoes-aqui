@@ -35,6 +35,11 @@ function PrivacidadePage() {
                     c) Dados de uso e desempenho: informações relacionadas à utilização da plataforma, incluindo respostas
                     fornecidas, histórico de questões, progresso, interações, métricas de desempenho e preferências de navegação.
                 </p>
+                <p className='institutional-paragraph'>
+                    d) Dados de assinatura: ao assinar o Premium, o CPF informado para emitir a cobrança, o plano contratado, a
+                    situação e a validade da assinatura. Os dados do cartão ou do Pix são informados diretamente ao parceiro de
+                    pagamento e não ficam armazenados no Questões Aqui.
+                </p>
 
                 <h2 className='institutional-section-title'>Finalidade do tratamento dos dados</h2>
                 <p className='institutional-paragraph'>Os dados coletados são utilizados para:</p>
@@ -42,6 +47,7 @@ function PrivacidadePage() {
                     <li>Realizar autenticação e gerenciamento de contas.</li>
                     <li>Garantir segurança e integridade da plataforma.</li>
                     <li>Permitir o funcionamento das funcionalidades disponíveis.</li>
+                    <li>Processar e gerenciar a assinatura Premium.</li>
                     <li>Personalizar a experiência do usuário.</li>
                     <li>Gerar métricas internas e análises de desempenho.</li>
                     <li>Desenvolver melhorias contínuas na plataforma.</li>
@@ -59,6 +65,7 @@ function PrivacidadePage() {
                 </p>
                 <ul className='institutional-list'>
                     <li>Quando necessário para a operação técnica da plataforma (como serviços de hospedagem e infraestrutura).</li>
+                    <li>Com o Sunsale Pedidos e o parceiro de pagamento, para processar a assinatura Premium.</li>
                     <li>Com fornecedores de publicidade, como o Google AdSense, conforme descrito abaixo.</li>
                     <li>Para cumprimento de obrigação legal ou determinação judicial.</li>
                     <li>Para prevenção de fraudes, abusos ou atividades ilícitas.</li>
@@ -121,7 +128,8 @@ function PrivacidadePage() {
                     O Questões Aqui utiliza o Google AdSense para veicular anúncios. O Google e outros fornecedores
                     de publicidade podem utilizar cookies e tecnologias similares para exibir anúncios com base
                     em visitas a este e a outros sites. Esses serviços podem receber informações técnicas, como
-                    endereço IP, identificadores de cookies e interações com anúncios.
+                    endereço IP, identificadores de cookies e interações com anúncios. Os anúncios não são exibidos para
+                    assinantes Premium.
                 </p>
                 <p className='institutional-paragraph'>
                     Os cookies de publicidade permitem que o Google e seus parceiros exibam anúncios personalizados.
@@ -148,7 +156,7 @@ function PrivacidadePage() {
                     indicada ao final do documento.
                 </p>
 
-                <p className='institutional-paragraph'>Última atualização: 07/10/2026</p>
+                <p className='institutional-paragraph'>Última atualização: 07/12/2026</p>
 
                 <div className='institutional-cta'>
                     <Link className='btn btn-outline-primary' to='/contato'>Falar com o suporte</Link>
