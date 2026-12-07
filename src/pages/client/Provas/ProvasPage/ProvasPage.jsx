@@ -172,15 +172,21 @@ const ProvasPage = () => {
     }
 
     const abasTipo = (isUfu || isIftm) && (
-        <ul className="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-4">
-            {(isUfu ? ABAS_UFU : ABAS_IFTM).map((item) => (
-                <li key={item.id} className="nav-item">
-                    <button type="button" className={`nav-link text-nowrap ${aba === item.id ? 'active' : ''}`} aria-current={aba === item.id ? 'page' : undefined} onClick={() => handleAbaChange(item.id)}>
-                        <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
-                    </button>
-                </li>
-            ))}
-        </ul>
+        <>
+            <ul className="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-4">
+                {(isUfu ? ABAS_UFU : ABAS_IFTM).map((item) => (
+                    <li key={item.id} className="nav-item">
+                        <button type="button" className={`nav-link text-nowrap ${aba === item.id ? 'active' : ''}`} aria-current={aba === item.id ? 'page' : undefined} onClick={() => handleAbaChange(item.id)}>
+                            <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <span><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>{isUfu ? 'Vai prestar o vestibular da UFU? Prepare-se com o Aprova UFU.' : 'Vai prestar o processo seletivo do IFTM? Prepare-se com o Aprova IF.'}</span>
+                <a href={isUfu ? 'https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas' : 'https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas'} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">{isUfu ? 'Conhecer o Aprova UFU' : 'Conhecer o Aprova IF'}<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i></a>
+            </div>
+        </>
     );
 
     if (aba !== 'provas') {
