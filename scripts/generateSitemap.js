@@ -6,7 +6,7 @@ import { PROJECT_TOKEN } from '../src/services/apiServices/projectToken.js';
 
 const API_URL = 'https://apisunsale.azurewebsites.net/api/PublicQuestoes';
 const QUANTITY = 1000;
-const MAX_PAGES = 1000;
+const MAX_PAGES = 5000;
 
 const fetchAll = async (endpoint, params = '') => {
     const items = [];
