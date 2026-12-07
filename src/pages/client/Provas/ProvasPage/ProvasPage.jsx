@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -9,8 +9,12 @@ import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
 import MateriaisApoio from '../../../../components/client/MateriaisApoio/MateriaisApoio';
 import { provaPath } from '../../../../utils/slug';
+import { ABAS_UFU, abaUfu } from '../../../../utils/vestibularUfu';
 import tiposProva from './tiposProva';
 import './ProvasPage.css';
+
+const VestibularesUfu = lazy(() => import('./VestibularesUfu'));
+const NotasCorteUfu = lazy(() => import('./NotasCorteUfu'));
 
 const seoDescription = 'Provas anteriores do ENEM, vestibulares e concursos organizadas por tipo e banca. Veja as questões, resolva em sequência ou faça um simulado.';
 
@@ -25,6 +29,8 @@ const ProvasPage = () => {
     const requestedPage = Number(searchParams.get('page'));
     const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const showTipos = !bancasFilter && !tiposFilter && !searchParams.get('todas') && !searchParams.get('page');
+    const isUfu = tiposFilter === 'UFU';
+    const aba = isUfu ? abaUfu(searchParams.get('aba')) : 'provas';
     const [items, setItems] = useState([]);
     const [totalItens, setTotalItens] = useState(0);
     const [bancas, setBancas] = useState([]);
@@ -51,7 +57,7 @@ const ProvasPage = () => {
     }, [bancasFilter, tiposFilter, showTipos]);
 
     useEffect(() => {
-        if (showTipos) {
+        if (showTipos || aba !== 'provas') {
             return undefined;
         }
         const lifecycle = new AbortController();
@@ -74,7 +80,7 @@ const ProvasPage = () => {
         };
         fetchItems();
         return () => { lifecycle.abort(); };
-    }, [page, bancasFilter, tiposFilter, isAuthenticated, dispatch, showTipos]);
+    }, [page, bancasFilter, tiposFilter, isAuthenticated, dispatch, showTipos, aba]);
 
     const handleFilterChange = (event) => {
         const { name, value } = event.target;
@@ -86,11 +92,27 @@ const ProvasPage = () => {
                 next.delete(name);
             }
             next.delete('page');
+            if (name === 'tipos') {
+                next.delete('aba');
+            }
             if (next.get('bancas') || next.get('tipos')) {
                 next.delete('todas');
             } else {
                 next.set('todas', 'true');
             }
+            return next;
+        });
+    };
+
+    const handleAbaChange = (novaAba) => {
+        setSearchParams((previous) => {
+            const next = new URLSearchParams(previous);
+            if (novaAba === 'provas') {
+                next.delete('aba');
+            } else {
+                next.set('aba', novaAba);
+            }
+            next.delete('page');
             return next;
         });
     };
@@ -143,6 +165,37 @@ const ProvasPage = () => {
         );
     }
 
+    const abasUfu = isUfu && (
+        <ul className="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-4">
+            {ABAS_UFU.map((item) => (
+                <li key={item.id} className="nav-item">
+                    <button type="button" className={`nav-link text-nowrap ${aba === item.id ? 'active' : ''}`} aria-current={aba === item.id ? 'page' : undefined} onClick={() => handleAbaChange(item.id)}>
+                        <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
+                    </button>
+                </li>
+            ))}
+        </ul>
+    );
+
+    if (aba !== 'provas') {
+        return (
+            <>
+                <Seo title="Provas anteriores" description={seoDescription} />
+                <Link to="/provas" className="link-secondary small d-inline-block mb-3">
+                    <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Tipos de prova
+                </Link>
+                <div className="mb-4">
+                    <h1 className="h3 mb-1">Provas da UFU</h1>
+                    <p className="text-body-secondary mb-0">Vestibulares anteriores e notas de corte da Universidade Federal de Uberlândia.</p>
+                </div>
+                {abasUfu}
+                <Suspense fallback={<p role="status">Carregando...</p>}>
+                    {aba === 'vestibulares' ? <VestibularesUfu /> : <NotasCorteUfu />}
+                </Suspense>
+            </>
+        );
+    }
+
     return (
         <>
             <Seo title="Provas anteriores" description={seoDescription} />
@@ -165,6 +218,8 @@ const ProvasPage = () => {
                     </select>
                 </div>
             </div>
+
+            {abasUfu}
 
             <div className="row g-3">
                 {items.map((item) => {
