@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codigoBloqueio, cpfValido, ehPremium, LIMITE_DIARIO, limiteDiarioAtingido, montarPlanos, PREMIUM_REQUIRED, somenteDigitos } from '../src/utils/assinatura.js';
+import { codigoBloqueio, cpfValido, ehPremium, LIMITE_DIARIO, limiteDiarioAtingido, montarPlanos, PREMIUM_REQUIRED, simNao, somenteDigitos } from '../src/utils/assinatura.js';
 
 test('only 403 responses with a known code block the user', () => {
     assert.equal(codigoBloqueio({ response: { status: 403, data: { message: PREMIUM_REQUIRED } } }), PREMIUM_REQUIRED);
@@ -47,4 +47,11 @@ test('daily limit only blocks free users that already reached it', () => {
     assert.equal(limiteDiarioAtingido(false, 19, 20), false);
     assert.equal(limiteDiarioAtingido(false, null, 20), false);
     assert.equal(limiteDiarioAtingido(true, 20, 20), false);
+});
+
+test('subscription flags show dash when the status is unknown', () => {
+    assert.equal(simNao(true), 'Sim');
+    assert.equal(simNao(false), 'Não');
+    assert.equal(simNao(null), '-');
+    assert.equal(simNao(undefined), '-');
 });

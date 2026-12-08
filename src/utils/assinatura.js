@@ -44,3 +44,5 @@ export const montarPlanos = (ofertas = []) => {
 export const ehPremium = (assinatura, isAdmin) => Boolean(isAdmin || assinatura?.active);
 
 export const limiteDiarioAtingido = (isPremium, respondidasHoje, limite) => !isPremium && respondidasHoje !== null && respondidasHoje >= limite;
+
+export const simNao = (valor) => (valor === true ? 'Sim' : valor === false ? 'Não' : '-');
