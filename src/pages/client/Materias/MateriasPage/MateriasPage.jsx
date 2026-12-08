@@ -6,9 +6,11 @@ import { setLoading } from '../../../../services/redux/loadingSlice';
 import provaApi from '../../../../services/apiServices/provaApi';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import Seo from '../../../../components/common/Seo/Seo';
+import Pagination from '../../../../components/common/Pagination/Pagination';
 import { filtrarMaterias, MATERIAS_PATH, quantidadeQuestoes, temaPath } from '../../../../utils/materias';
 
 const TEMAS_VISIVEIS = 6;
+const MATERIAS_POR_PAGINA = 10;
 
 const MateriasPage = () => {
     const dispatch = useDispatch();
@@ -17,6 +19,7 @@ const MateriasPage = () => {
     const [banca, setBanca] = useState('');
     const [busca, setBusca] = useState('');
     const [abertas, setAbertas] = useState([]);
+    const [page, setPage] = useState(1);
 
     useEffect(() => {
         const fetchBancas = async () => {
@@ -47,6 +50,15 @@ const MateriasPage = () => {
     }, [banca, dispatch]);
 
     const filtradas = filtrarMaterias(materias || [], busca);
+    const totalPages = Math.ceil(filtradas.length / MATERIAS_POR_PAGINA);
+    const paginadas = filtradas.slice((page - 1) * MATERIAS_POR_PAGINA, page * MATERIAS_POR_PAGINA);
+
+    const handlePageChange = (newPage) => {
+        if (newPage > 0 && newPage <= totalPages) {
+            setPage(newPage);
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+    };
 
     const alternar = (materia) => setAbertas((previous) => previous.includes(materia) ? previous.filter((item) => item !== materia) : [...previous, materia]);
 
@@ -62,11 +74,11 @@ const MateriasPage = () => {
                 <div className="card-body row g-3">
                     <div className="col-md-8">
                         <label htmlFor="busca" className="form-label small">Buscar</label>
-                        <input id="busca" type="search" className="form-control" placeholder="Matéria ou tema" value={busca} onChange={(event) => setBusca(event.target.value)} />
+                        <input id="busca" type="search" className="form-control" placeholder="Matéria ou tema" value={busca} onChange={(event) => { setBusca(event.target.value); setPage(1); }} />
                     </div>
                     <div className="col-md-4">
                         <label htmlFor="banca" className="form-label small">Banca</label>
-                        <select id="banca" className="form-select" value={banca} onChange={(event) => setBanca(event.target.value)}>
+                        <select id="banca" className="form-select" value={banca} onChange={(event) => { setBanca(event.target.value); setPage(1); }}>
                             <option value="">Todas</option>
                             {bancas.map((item) => <option key={item} value={item}>{item}</option>)}
                         </select>
@@ -75,7 +87,7 @@ const MateriasPage = () => {
             </div>
 
             <div className="d-grid gap-3">
-                {filtradas.map((materia) => {
+                {paginadas.map((materia) => {
                     const todos = Boolean(busca) || abertas.includes(materia.materia);
                     const temas = todos ? materia.temas : materia.temas.slice(0, TEMAS_VISIVEIS);
                     return (
@@ -103,6 +115,12 @@ const MateriasPage = () => {
                     );
                 })}
             </div>
+
+            {totalPages > 1 && (
+                <div className="d-flex justify-content-end mt-4">
+                    <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
+                </div>
+            )}
 
             {materias && filtradas.length === 0 && <p className="text-body-secondary">Nenhuma matéria encontrada.</p>}
         </>
