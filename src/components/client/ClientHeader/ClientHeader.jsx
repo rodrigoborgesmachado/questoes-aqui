@@ -6,10 +6,16 @@ import { logout, selectUserFoto, selectUserName, setUserView } from '../../../se
 import { ehApp } from '../../../services/plataforma';
 import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { applyColor, applyTheme, corLiberada, getStoredColor, getStoredTheme, themeColors } from '../../../utils/themeMode';
+import { ABAS_IFTM } from '../../../utils/processoSeletivoIftm';
+import { ABAS_UFU } from '../../../utils/vestibularUfu';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
 import { PremiumModal } from '../Assinatura/PremiumConvite';
 
-const tipoMenuItems = ['IFTM', 'UFU'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, tipo }));
+const tipoMenuItems = [['IFTM', ABAS_IFTM], ['UFU', ABAS_UFU]].map(([tipo, abas]) => ({
+    path: `/provas?tipos=${tipo}`, label: tipo, tipo, children: abas.map((aba) => ({
+        path: `/provas?tipos=${tipo}${aba.id === 'provas' ? '' : `&aba=${aba.id}`}`, label: aba.label, icon: aba.icone, tipo, aba: aba.id,
+    })),
+}));
 const enemProvasItem = { path: '/provas?tipos=ENEM', label: 'Provas do ENEM', icon: 'bi-journal-text', tipo: 'ENEM' };
 const enemMenuItem = {
     path: '/enem', label: 'ENEM', children: [
@@ -52,6 +58,7 @@ const ClientHeader = () => {
     const location = useLocation();
     const activeTipo = location.pathname === '/provas' ? [...tipoMenuItems, enemProvasItem].find((item) => item.tipo === new URLSearchParams(location.search).get('tipos'))?.tipo : undefined;
     const isProvasActive = (location.pathname === '/provas' || location.pathname.startsWith('/provas/')) && !activeTipo;
+    const activeAba = new URLSearchParams(location.search).get('aba') || 'provas';
     const isEnemActive = activeTipo === 'ENEM' || location.pathname.startsWith('/sisu/');
     const userName = useSelector(selectUserName);
     const userFoto = useSelector(selectUserFoto);
@@ -62,11 +69,11 @@ const ClientHeader = () => {
     const [theme, setTheme] = useState(() => getStoredTheme());
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-    const [isEnemMenuOpen, setIsEnemMenuOpen] = useState(false);
+    const [openNavMenu, setOpenNavMenu] = useState(null);
     const [color, setColor] = useState(() => getStoredColor());
     const [isColorMenuOpen, setIsColorMenuOpen] = useState(false);
     const [isTemaPremiumOpen, setIsTemaPremiumOpen] = useState(false);
-    const enemMenuRef = useRef(null);
+    const navMenuRef = useRef(null);
     const colorMenuRef = useRef(null);
     const app = ehApp();
 
@@ -100,18 +107,18 @@ const ClientHeader = () => {
     }, [isColorMenuOpen]);
 
     useEffect(() => {
-        if (!isEnemMenuOpen) {
+        if (!openNavMenu) {
             return;
         }
         const onPointerDown = (event) => {
-            if (!enemMenuRef.current?.contains(event.target)) {
-                setIsEnemMenuOpen(false);
+            if (!navMenuRef.current?.contains(event.target)) {
+                setOpenNavMenu(null);
             }
         };
         const onKeyDown = (event) => {
             if (event.key === 'Escape') {
-                setIsEnemMenuOpen(false);
-                enemMenuRef.current?.querySelector('button')?.focus();
+                setOpenNavMenu(null);
+                navMenuRef.current?.querySelector('button')?.focus();
             }
         };
         document.addEventListener('pointerdown', onPointerDown);
@@ -120,12 +127,12 @@ const ClientHeader = () => {
             document.removeEventListener('pointerdown', onPointerDown);
             document.removeEventListener('keydown', onKeyDown);
         };
-    }, [isEnemMenuOpen]);
+    }, [openNavMenu]);
 
     const closeMenus = () => {
         setIsMenuOpen(false);
         setIsUserMenuOpen(false);
-        setIsEnemMenuOpen(false);
+        setOpenNavMenu(null);
         setIsColorMenuOpen(false);
     };
 
@@ -247,24 +254,25 @@ const ClientHeader = () => {
                     <div className={`collapse navbar-collapse ${isMenuOpen ? 'show' : ''}${app ? ' d-none' : ''}`}>
                         <ul className="navbar-nav me-auto ms-lg-4 gap-lg-1" onClick={closeMenus}>
                             {(isAuthenticated ? menuItems : publicMenuItems).map((item) => {
-                                if (item === enemMenuItem) {
+                                if (item.children) {
+                                    const isOpen = openNavMenu === item.path;
+                                    const isActive = item === enemMenuItem ? isEnemActive : item.tipo === activeTipo;
+                                    const menuId = `client-${item.label.toLowerCase()}-links`;
                                     return (
-                                        <li key={item.path} className="nav-item dropdown" ref={enemMenuRef}>
-                                            <button type="button" className={`nav-link dropdown-toggle${isEnemActive ? ' active' : ''}`} aria-expanded={isEnemMenuOpen} aria-controls="client-enem-links" onClick={(event) => { event.stopPropagation(); setIsEnemMenuOpen((previous) => !previous); setIsUserMenuOpen(false); }}>{item.label}</button>
-                                            {isEnemMenuOpen && (
-                                                <ul id="client-enem-links" className="dropdown-menu show shadow">
-                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo : location.pathname === child.path; return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
+                                        <li key={item.path} className="nav-item dropdown" ref={isOpen ? navMenuRef : undefined}>
+                                            <button type="button" className={`nav-link dropdown-toggle${isActive ? ' active' : ''}`} aria-expanded={isOpen} aria-controls={menuId} onClick={(event) => { event.stopPropagation(); setOpenNavMenu(isOpen ? null : item.path); setIsUserMenuOpen(false); }}>{item.label}</button>
+                                            {isOpen && (
+                                                <ul id={menuId} className="dropdown-menu show shadow">
+                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path; return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
                                                 </ul>
                                             )}
                                         </li>
                                     );
                                 }
-                                const isProvasLink = Boolean(item.tipo) || item.path === '/provas';
-                                const isActive = item.tipo ? item.tipo === activeTipo : isProvasActive;
                                 return (
                                     <li key={item.path} className="nav-item">
-                                        {isProvasLink ? (
-                                            <Link to={item.path} className={`nav-link${isActive ? ' active' : ''}`} aria-current={isActive ? 'page' : undefined}>{item.label}</Link>
+                                        {item.path === '/provas' ? (
+                                            <Link to={item.path} className={`nav-link${isProvasActive ? ' active' : ''}`} aria-current={isProvasActive ? 'page' : undefined}>{item.label}</Link>
                                         ) : (
                                             <NavLink to={item.path} end={item.end} className="nav-link">{item.label}</NavLink>
                                         )}

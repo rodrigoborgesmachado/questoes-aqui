@@ -2,6 +2,7 @@ export const ABAS_UFU = [
     { id: 'provas', label: 'Provas', icone: 'bi-journal-bookmark' },
     { id: 'vestibulares', label: 'Vestibulares anteriores', icone: 'bi-calendar-event' },
     { id: 'notas-de-corte', label: 'Notas de corte', icone: 'bi-bar-chart' },
+    { id: 'redacao', label: 'Redação', icone: 'bi-pencil-square' },
 ];
 
 export const abaUfu = (valor) => (ABAS_UFU.some((aba) => aba.id === valor) ? valor : 'provas');
@@ -20,6 +21,8 @@ const valorPeriodo = (periodo) => {
 export const ordenarProcessos = (processos = []) => [...processos].sort((a, b) => valorPeriodo(b.period) - valorPeriodo(a.period));
 
 const formatarDia = (valor) => valor.split('-').reverse().join('/');
+
+export const urlRedacaoAprovaUfu = (periodo, situacao) => `https://aprova-ufu.sunsalesystem.com.br/redacao/${periodo}-situacao-${situacao.toLowerCase()}?utm_source=questoesaqui&utm_medium=redacao`;
 
 export const formatarDataProcesso = ({ date, end }) => (end ? `${formatarDia(date)} a ${formatarDia(end)}` : formatarDia(date));
 

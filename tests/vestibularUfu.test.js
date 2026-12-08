@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import processosUfu from '../src/data/ufu/processosUfu.js';
 import { anosNotasCorteUfu, notasCorteUfu } from '../src/data/ufu/notasCorteUfu.js';
-import { abaUfu, cursosUfu, descricaoOfertaUfu, formatarAcertos, formatarDataProcesso, formatarEscore, modalidadesDaOferta, modalidadesUfu, ofertasUfu, ordenarProcessos, statusProcessoLabels } from '../src/utils/vestibularUfu.js';
+import redacaoUfu from '../src/data/ufu/redacaoUfu.js';
+import { abaUfu, cursosUfu, descricaoOfertaUfu, formatarAcertos, formatarDataProcesso, formatarEscore, modalidadesDaOferta, modalidadesUfu, ofertasUfu, ordenarProcessos, statusProcessoLabels, urlRedacaoAprovaUfu } from '../src/utils/vestibularUfu.js';
 
 test('aba inválida ou ausente volta para provas', () => {
     assert.equal(abaUfu('notas-de-corte'), 'notas-de-corte');
     assert.equal(abaUfu('vestibulares'), 'vestibulares');
+    assert.equal(abaUfu('redacao'), 'redacao');
     assert.equal(abaUfu('outra'), 'provas');
     assert.equal(abaUfu(null), 'provas');
 });
@@ -58,4 +60,14 @@ test('dados das notas de corte usam vestibulares e modalidades conhecidos', () =
             assert.ok(modalidadesUfu[sigla], sigla);
         }
     }
+});
+
+test('redação soma 80 pontos e cada situação aponta para a página do Aprova UFU', () => {
+    assert.equal(redacaoUfu.criteria.reduce((soma, criterio) => soma + criterio.points, 0), 80);
+    assert.deepEqual(ordenarProcessos(redacaoUfu.editions).map((edicao) => edicao.period).slice(0, 2), ['2026-2', '2025-2']);
+    for (const edicao of redacaoUfu.editions) {
+        assert.ok(edicao.url.startsWith('https://'), edicao.id);
+        assert.ok(edicao.proposals.length > 0, edicao.id);
+    }
+    assert.equal(urlRedacaoAprovaUfu('2019-2', 'C'), 'https://aprova-ufu.sunsalesystem.com.br/redacao/2019-2-situacao-c?utm_source=questoesaqui&utm_medium=redacao');
 });

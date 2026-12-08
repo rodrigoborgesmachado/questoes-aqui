@@ -17,6 +17,7 @@ import './ProvasPage.css';
 
 const VestibularesUfu = lazy(() => import('./VestibularesUfu'));
 const NotasCorteUfu = lazy(() => import('./NotasCorteUfu'));
+const RedacaoUfu = lazy(() => import('./RedacaoUfu'));
 const ProcessosIftm = lazy(() => import('./ProcessosIftm'));
 const NotasCorteIftm = lazy(() => import('./NotasCorteIftm'));
 
@@ -198,11 +199,11 @@ const ProvasPage = () => {
                 </Link>
                 <div className="mb-4">
                     <h1 className="h3 mb-1">{isUfu ? 'Provas da UFU' : 'Provas do IFTM'}</h1>
-                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores e notas de corte da Universidade Federal de Uberlândia.' : 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.'}</p>
+                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores, notas de corte e redação da Universidade Federal de Uberlândia.' : 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.'}</p>
                 </div>
                 {abasTipo}
                 <Suspense fallback={<p role="status">Carregando...</p>}>
-                    {isUfu && (aba === 'vestibulares' ? <VestibularesUfu /> : <NotasCorteUfu />)}
+                    {isUfu && (aba === 'vestibulares' ? <VestibularesUfu /> : aba === 'redacao' ? <RedacaoUfu /> : <NotasCorteUfu />)}
                     {isIftm && (aba === 'processos' ? <ProcessosIftm /> : <NotasCorteIftm />)}
                 </Suspense>
             </>
