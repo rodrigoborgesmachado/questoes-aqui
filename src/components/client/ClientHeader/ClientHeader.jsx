@@ -31,8 +31,7 @@ const menuItems = [
     enemMenuItem,
     { path: '/provas', label: 'Provas' },
     { path: '/questoes', label: 'Questões' },
-    { path: '/materias', label: 'Matérias' },
-    { path: '/simulados', label: 'Simulados' },
+    { path: '/materias', label: 'Estude' },
 ];
 
 const publicMenuItems = [
@@ -41,7 +40,7 @@ const publicMenuItems = [
     enemMenuItem,
     { path: '/provas', label: 'Provas' },
     { path: '/questoes', label: 'Questões' },
-    { path: '/materias', label: 'Matérias' },
+    { path: '/materias', label: 'Estude' },
     { path: '/sobre', label: 'Sobre' },
 ];
 
