@@ -1,77 +1,62 @@
 import { Link } from 'react-router-dom';
 import Seo from '../../../components/common/Seo/Seo';
+import { ehApp } from '../../../services/plataforma';
 import './InstitutionalPage.css';
 
 function SobrePage() {
     return (
         <article className='institutional-page'>
-            <Seo title='Sobre' description='Conheça o Questões Aqui, plataforma de estudos focada na resolução de questões de provas reais, com histórico de respostas e acompanhamento de desempenho.' />
+            <Seo title='Sobre' description='Conheça o Questões Aqui, plataforma de estudos com questões de provas reais do ENEM, vestibulares e processos seletivos, material por tema, ferramentas do Sisu e acompanhamento de desempenho.' />
             <div className='card border-0 shadow-sm institutional-card'>
                 <h1 className='institutional-title'>Sobre o Questões Aqui</h1>
 
                 <p className='institutional-paragraph'>
-                    O Questões Aqui é uma plataforma digital de estudos desenvolvida para transformar a forma como
-                    candidatos e estudantes praticam e revisam conteúdos. Nosso foco está na resolução estratégica
-                    de questões, permitindo que o aprendizado aconteça de forma ativa, prática e orientada por desempenho.
+                    O Questões Aqui é uma plataforma digital de estudos com questões de provas reais do ENEM, de vestibulares,
+                    de processos seletivos como os do IFTM e da UFU e de outros exames, como a OAB e a CPA. Nosso foco está na
+                    resolução de questões, para que o aprendizado aconteça de forma ativa, prática e orientada por desempenho.
                 </p>
                 <p className='institutional-paragraph'>
-                    Acreditamos que resolver questões não é apenas uma etapa do estudo, é o próprio estudo. Por isso,
-                    estruturamos a plataforma para oferecer navegação simples, organização inteligente por provas,
-                    bancas, disciplinas e temas, além de histórico detalhado de respostas e acompanhamento de evolução individual.
+                    Acreditamos que resolver questões não é apenas uma etapa do estudo, é o próprio estudo. Por isso, você pode
+                    explorar o acervo sem login e, com uma conta, praticar, registrar suas respostas e acompanhar sua evolução.
                 </p>
 
-                <h2 className='institutional-section-title'>Nossa proposta</h2>
-                <p className='institutional-paragraph'>
-                    O objetivo do Questões Aqui é tornar o processo de preparação mais objetivo, recorrente e mensurável.
-                    Em vez de um estudo passivo e desorganizado, oferecemos uma experiência centrada em:
-                </p>
+                <h2 className='institutional-section-title'>O que você encontra</h2>
                 <ul className='institutional-list'>
-                    <li>Prática constante com base em questões reais.</li>
-                    <li>Registro de desempenho por disciplina e tema.</li>
-                    <li>Revisão direcionada a partir de erros e acertos.</li>
-                    <li>Navegação clara por concursos, exames e bancas.</li>
-                    <li>Ambiente leve, rápido e acessível em diferentes dispositivos.</li>
+                    <li><Link to='/provas'>Provas</Link> e <Link to='/questoes'>questões</Link> com filtros por tipo de prova, matéria e banca.</li>
+                    <li>Prática com correção logo após cada resposta.</li>
+                    <li><Link to='/materias'>Estude</Link>, com matérias, temas e material de apoio para revisar o conteúdo.</li>
+                    <li><Link to='/sisu/notas-de-corte'>Notas de corte do Sisu</Link> e <Link to='/sisu/calculadora-enem'>calculadora de média do ENEM</Link>.</li>
+                    <li>Processos seletivos anteriores e notas de corte do IFTM e da UFU, além da redação da UFU.</li>
+                    <li>Desempenho por matéria e histórico de respostas para planejar a próxima revisão.</li>
                 </ul>
-                <p className='institutional-paragraph'>
-                    Buscamos reduzir a fricção entre o estudante e o conteúdo, facilitando a rotina de estudo e incentivando
-                    a constância, um dos principais fatores de aprovação.
-                </p>
 
                 <h2 className='institutional-section-title'>Para quem é a plataforma</h2>
                 <ul className='institutional-list'>
-                    <li>Candidatos a concursos públicos que desejam intensificar a prática e acompanhar sua evolução.</li>
-                    <li>Estudantes em preparação para avaliações acadêmicas, vestibulares ou exames específicos.</li>
-                    <li>Professores e administradores que organizam simulados, provas e conteúdos para seus alunos.</li>
-                    <li>Usuários que valorizam organização, clareza e acompanhamento estruturado do progresso.</li>
+                    <li>Estudantes do ensino médio que se preparam para o ENEM e para vestibulares.</li>
+                    <li>Candidatos aos processos seletivos do IFTM e da UFU.</li>
+                    <li>Quem se prepara para outros exames e concursos e quer intensificar a prática.</li>
                 </ul>
 
                 <h2 className='institutional-section-title'>Gratuito e Premium</h2>
                 <p className='institutional-paragraph'>
                     O Questões Aqui pode ser usado gratuitamente, com anúncios e até 20 questões por dia. Para quem quer
                     intensificar a preparação, a assinatura Premium libera questões ilimitadas, simulados com cronômetro,
-                    comentários completos e aulas dos temas que mais caem em cada prova, sem anúncios.
+                    comentários completos, aulas dos temas que mais caem em cada prova e temas de cores exclusivos, sem anúncios.
+                    {!ehApp() && <> Conheça os <Link to='/planos'>planos</Link>.</>}
                 </p>
 
-                <h2 className='institutional-section-title'>Tecnologia e evolução contínua</h2>
+                <h2 className='institutional-section-title'>Aprova IF e Aprova UFU</h2>
                 <p className='institutional-paragraph'>
-                    A plataforma está em constante evolução. Trabalhamos continuamente em melhorias relacionadas à experiência
-                    do usuário, desempenho, autenticação, segurança e organização do conteúdo.
-                </p>
-                <p className='institutional-paragraph'>
-                    Nossa arquitetura foi pensada para escalar com qualidade, garantindo estabilidade, proteção de dados e
-                    crescimento sustentável do produto. Novas funcionalidades são adicionadas de forma planejada, sempre com
-                    foco em usabilidade, simplicidade e eficiência.
+                    Para quem vai prestar o IFTM ou a UFU, o <a href='https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova IF</a> e
+                    o <a href='https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova UFU</a> oferecem
+                    trilhas de preparação com as questões do Questões Aqui.
                 </p>
 
-                <h2 className='institutional-section-title'>Responsável técnico</h2>
+                <h2 className='institutional-section-title'>Quem mantém</h2>
                 <p className='institutional-paragraph'>
-                    O Questões Aqui é um projeto mantido dentro do ecossistema SunSale System, um conjunto de soluções digitais
-                    voltadas para produtividade, organização e educação. O desenvolvimento segue princípios modernos de arquitetura
-                    de software, com atenção especial à qualidade técnica, segurança e manutenção de longo prazo.
-                </p>
-                <p className='institutional-paragraph'>
-                    Nosso compromisso é entregar uma plataforma confiável, clara e eficiente, que realmente contribua para a
-                    evolução dos usuários.
+                    O Questões Aqui faz parte da SunSale System, um conjunto de soluções digitais voltadas para produtividade,
+                    organização e educação. A plataforma está em constante evolução, com novas provas, conteúdos e funcionalidades
+                    adicionados de forma planejada, sempre com foco em usabilidade, segurança e proteção de dados.
                 </p>
 
                 <div className='institutional-cta'>
