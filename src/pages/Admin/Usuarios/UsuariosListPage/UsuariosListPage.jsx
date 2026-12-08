@@ -6,7 +6,8 @@ import { selectUserCode } from '../../../../services/redux/authSlice';
 import configService from '../../../../services/configService';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
-import { putDateOnPattern } from '../../../../utils/functions';
+import { putDateOnPattern, putDateOnPatternOnlyDate } from '../../../../utils/functions';
+import { simNao } from '../../../../utils/assinatura';
 import FilterComponent from '../../../../components/admin/FilterComponent/FilterComponent';
 import BaseModal from '../../../../components/common/Modals/BaseModal/BaseModal';
 import ConfirmModal from '../../../../components/common/Modals/ConfirmModal/ConfirmModal';
@@ -136,6 +137,14 @@ const UsuariosListPage = () => {
                         <dd className="col-sm-8">{isVerified(selected) ? 'Sim' : 'Não'}</dd>
                         <dt className="col-sm-4 text-body-secondary">Ativo</dt>
                         <dd className="col-sm-8">{isActive(selected) ? 'Sim' : 'Não'}</dd>
+                        <dt className="col-sm-4 text-body-secondary">Premium</dt>
+                        <dd className="col-sm-8">{simNao(selected.premium)}</dd>
+                        <dt className="col-sm-4 text-body-secondary">Plano</dt>
+                        <dd className="col-sm-8">{selected.plano ?? '-'}</dd>
+                        <dt className="col-sm-4 text-body-secondary">Vencimento</dt>
+                        <dd className="col-sm-8">{putDateOnPatternOnlyDate(selected.vencimento) || '-'}</dd>
+                        <dt className="col-sm-4 text-body-secondary">Renovação automática</dt>
+                        <dd className="col-sm-8">{simNao(selected.renovacaoAutomatica)}</dd>
                         <dt className="col-sm-4 text-body-secondary">Perfil</dt>
                         <dd className="col-sm-8">{selected.tipoPerfil?.descricao ?? '-'}</dd>
                         <dt className="col-sm-4 text-body-secondary">Instituição</dt>
@@ -168,6 +177,7 @@ const UsuariosListPage = () => {
                                     <th scope="col">Criado</th>
                                     <th scope="col">Verificado</th>
                                     <th scope="col">Ativo</th>
+                                    <th scope="col">Premium</th>
                                     <th scope="col" className="table-actions text-end">Ações</th>
                                 </tr>
                             </thead>
@@ -187,6 +197,11 @@ const UsuariosListPage = () => {
                                         <td data-label="Ativo">
                                             <span className={`badge ${isActive(item) ? 'text-bg-success' : 'text-bg-danger'}`}>
                                                 {isActive(item) ? 'Sim' : 'Não'}
+                                            </span>
+                                        </td>
+                                        <td data-label="Premium">
+                                            <span className={`badge ${item.premium ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                                                {simNao(item.premium)}
                                             </span>
                                         </td>
                                         <td className="table-actions text-end">
