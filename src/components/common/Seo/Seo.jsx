@@ -10,7 +10,7 @@ const defaultTitle = document.querySelector('title')?.dataset.default ?? documen
 const defaultDescription = getDescriptionTag()?.dataset.default ?? getDescriptionTag()?.getAttribute('content');
 document.querySelectorAll('[data-prerender]').forEach((element) => element.remove());
 
-const Seo = ({ title, description, canonicalPath, jsonLd }) => {
+const Seo = ({ title, description, canonicalPath, jsonLd, noindex = false }) => {
     const { pathname } = useLocation();
     const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : '';
 
@@ -18,6 +18,8 @@ const Seo = ({ title, description, canonicalPath, jsonLd }) => {
         const descriptionTag = getDescriptionTag();
         const canonical = document.createElement('link');
         const jsonLdScript = document.createElement('script');
+        const robots = noindex ? document.createElement('meta') : null;
+        if (robots) { robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots); }
 
         document.title = title ? `${title} | ${SITE_NAME}` : defaultTitle;
         if (descriptionTag && description) {
@@ -36,9 +38,10 @@ const Seo = ({ title, description, canonicalPath, jsonLd }) => {
             document.title = defaultTitle;
             descriptionTag?.setAttribute('content', defaultDescription);
             canonical.remove();
+            robots?.remove();
             jsonLdScript.remove();
         };
-    }, [title, description, canonicalPath, pathname, jsonLdText]);
+    }, [title, description, canonicalPath, pathname, jsonLdText, noindex]);
 
     return null;
 };

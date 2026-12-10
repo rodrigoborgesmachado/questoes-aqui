@@ -17,14 +17,16 @@ const goals = [
 ];
 
 const benefits = [
+    { icon: 'bi-pen', title: 'Treine redação para a UFU', text: 'No Premium, escreva a partir de propostas com textos motivadores, receba avaliação por IA e acompanhe cada tentativa no histórico.' },
     { icon: 'bi-bar-chart', title: 'Enxergue seu aproveitamento', text: 'Consulte os acertos e erros registrados e o desempenho por matéria quando houver dados disponíveis.' },
     { icon: 'bi-clock-history', title: 'Tenha um histórico para revisitar', text: 'Volte às suas respostas e refaça uma questão para conferir se o conteúdo ficou mais claro.' },
     { icon: 'bi-stopwatch', title: 'Treine em modo simulado', text: 'Com o Premium, resolva uma sequência de questões com cronômetro e consulte o resultado ao finalizar.' },
 ];
 
 const questions = [
+    { title: 'Posso treinar redação para a UFU?', text: 'Sim. O Premium inclui propostas de vestibulares anteriores, textos de apoio e correção por IA com estimativa de nota e sugestões por critério. Rascunhos e correções ficam na sua conta. A avaliação não é oficial da UFU.' },
     { title: 'Posso explorar sem criar uma conta?', text: 'Sim. Você pode consultar questões, provas e notas de corte do Sisu, além de usar a calculadora de média do ENEM, sem login. Para praticar com registro de respostas e acompanhar seu histórico, crie uma conta grátis ou entre na plataforma. Os simulados fazem parte do Premium.' },
-    { title: 'O Questões Aqui é gratuito?', text: 'Sim. Com a conta gratuita, você responde até 20 questões por dia, com anúncios e prévia dos comentários. O Premium libera questões ilimitadas, simulados, comentários completos, aulas dos temas que mais caem em cada prova e remove os anúncios.' },
+    { title: 'O Questões Aqui é gratuito?', text: 'Sim. Com a conta gratuita, você responde até 20 questões por dia, com anúncios e prévia dos comentários. O Premium libera questões ilimitadas, redação UFU com correção por IA, simulados, comentários completos, aulas por prova e remove os anúncios.' },
     { title: 'Qual é a diferença entre prática e simulado?', text: 'Na prática, você confere a alternativa correta depois de responder cada questão. No simulado, resolve uma sequência com cronômetro e consulta o resultado ao finalizar. Escolha o modo de acordo com o objetivo da sua sessão. O simulado faz parte do Premium.' },
     { title: 'Como acompanho minha evolução?', text: 'Com sua conta, suas respostas ficam no histórico. A tela inicial e a página de desempenho mostram os resultados disponíveis, incluindo acertos, erros e aproveitamento por matéria, para ajudar a decidir o que revisar.' },
     { title: 'As notas de corte e a calculadora garantem aprovação?', text: 'Não. As notas de corte são referências históricas da base consultada. A calculadora aplica os pesos às notas informadas, sem calcular a TRI. Confira os critérios e os pesos da edição desejada nos documentos oficiais da instituição.' },
@@ -213,7 +215,7 @@ const LandingPage = () => (
                 <div>
                     <p className="landing-kicker"><i className="bi bi-gem me-2" aria-hidden="true"></i>Questões Aqui Premium</p>
                     <h2 id="landing-premium-title" className="h4">Quer estudar sem limites?</h2>
-                    <p className="text-body-secondary mb-2">Comece grátis com até 20 questões por dia. Quando quiser ir além, o Premium libera questões ilimitadas, simulados, comentários completos e aulas por prova, sem anúncios.</p>
+                    <p className="text-body-secondary mb-2">Comece grátis com até 20 questões por dia. Quando quiser ir além, o Premium libera questões ilimitadas, redação UFU com correção por IA, simulados, comentários completos e aulas por prova, sem anúncios.</p>
                     <Link to="/planos" className="small fw-semibold">Conhecer os planos<i className="bi bi-arrow-right ms-2" aria-hidden="true"></i></Link>
                 </div>
             </section>

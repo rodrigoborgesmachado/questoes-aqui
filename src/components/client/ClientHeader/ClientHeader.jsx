@@ -12,9 +12,9 @@ import BrandLogo from '../../common/BrandLogo/BrandLogo';
 import { PremiumModal } from '../Assinatura/PremiumConvite';
 
 const tipoMenuItems = [['IFTM', ABAS_IFTM], ['UFU', ABAS_UFU]].map(([tipo, abas]) => ({
-    path: `/provas?tipos=${tipo}`, label: tipo, tipo, children: abas.map((aba) => ({
+    path: `/provas?tipos=${tipo}`, label: tipo, tipo, children: [...abas.map((aba) => ({
         path: `/provas?tipos=${tipo}${aba.id === 'provas' ? '' : `&aba=${aba.id}`}`, label: aba.label, icon: aba.icone, tipo, aba: aba.id,
-    })),
+    })), ...(tipo === 'UFU' ? [{ path: '/redacao/ufu', label: 'Treinar redação UFU', icon: 'bi-pen' }] : [])],
 }));
 const enemProvasItem = { path: '/provas?tipos=ENEM', label: 'Provas do ENEM', icon: 'bi-journal-text', tipo: 'ENEM' };
 const enemMenuItem = {
@@ -45,6 +45,7 @@ const publicMenuItems = [
 ];
 
 const userItems = [
+    { path: '/redacao/ufu', label: 'Minhas redações UFU', icon: 'bi-pen' },
     { path: '/desempenho', label: 'Meu desempenho', icon: 'bi-graph-up' },
     { path: '/historico', label: 'Histórico de respostas', icon: 'bi-clock-history' },
     { path: '/simulados', label: 'Meus simulados', icon: 'bi-stopwatch' },
@@ -255,14 +256,14 @@ const ClientHeader = () => {
                             {(isAuthenticated ? menuItems : publicMenuItems).map((item) => {
                                 if (item.children) {
                                     const isOpen = openNavMenu === item.path;
-                                    const isActive = item === enemMenuItem ? isEnemActive : item.tipo === activeTipo;
+                                    const isActive = item === enemMenuItem ? isEnemActive : item.tipo === activeTipo || (item.tipo === 'UFU' && location.pathname.startsWith('/redacao/ufu'));
                                     const menuId = `client-${item.label.toLowerCase()}-links`;
                                     return (
                                         <li key={item.path} className="nav-item dropdown" ref={isOpen ? navMenuRef : undefined}>
                                             <button type="button" className={`nav-link dropdown-toggle${isActive ? ' active' : ''}`} aria-expanded={isOpen} aria-controls={menuId} onClick={(event) => { event.stopPropagation(); setOpenNavMenu(isOpen ? null : item.path); setIsUserMenuOpen(false); }}>{item.label}</button>
                                             {isOpen && (
                                                 <ul id={menuId} className="dropdown-menu show shadow">
-                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path; return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
+                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path || (child.path === '/redacao/ufu' && location.pathname.startsWith('/redacao/ufu/')); return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
                                                 </ul>
                                             )}
                                         </li>

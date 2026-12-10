@@ -39,6 +39,7 @@ import { ehApp } from '../../services/plataforma';
 import { registrarPagina } from '../../services/analytics';
 import { tipoPath } from '../../utils/slug';
 
+const RedacaoPage = lazy(() => import('../../pages/client/Redacao/RedacaoPage'));
 const NotasCortePage = lazy(() => import('../../pages/client/Sisu/NotasCortePage'));
 const CalculadoraEnemPage = lazy(() => import('../../pages/client/Sisu/CalculadoraEnemPage'));
 
@@ -83,6 +84,8 @@ const ClientRoutes = () => {
                 <Route path="/materias/:temaId/:slug" element={<TemaPage />} />
                 <Route element={<PrivateRoute />}>
                     <Route path="/praticar" element={<PraticarPage />} />
+                    <Route path="/redacao/ufu" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoPage /></Suspense>} />
+                    <Route path="/redacao/ufu/:slug" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoPage /></Suspense>} />
                     <Route path="/simulados" element={<SimuladosPage />} />
                     <Route path="/provas/:provaId/aulas/:temaId" element={<AulaPage />} />
                     <Route path="/simulados/prova/:provaId" element={<SimuladoPage />} />

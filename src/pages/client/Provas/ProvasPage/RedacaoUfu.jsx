@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import redacaoUfu from '../../../../data/ufu/redacaoUfu';
 import { ordenarProcessos, urlRedacaoAprovaUfu } from '../../../../utils/vestibularUfu';
 
@@ -8,6 +9,7 @@ const totalPontos = redacaoUfu.criteria.reduce((soma, criterio) => soma + criter
 const RedacaoUfu = () => (
     <>
         <p className="text-body-secondary mb-3">{redacaoUfu.lead}</p>
+        <div className="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2"><span>Pratique a redação UFU com material de apoio, correção por IA e histórico na sua conta. Exclusivo Premium.</span><Link to="/redacao/ufu" className="btn btn-primary btn-sm">Treinar redação UFU</Link></div>
         <div className="row g-3 mb-4">
             {redacaoUfu.facts.map((fato) => (
                 <div key={fato.title} className="col-sm-6 col-xl-3">
@@ -84,7 +86,7 @@ const RedacaoUfu = () => (
                                     <li key={proposta.situation} className="py-2 border-top">
                                         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                             <strong>Situação {proposta.situation} · {proposta.genre}</strong>
-                                            <a href={urlRedacaoAprovaUfu(edicao.period, proposta.situation)} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">Proposta e exemplo<i className="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
+                                            <Link to={`/redacao/ufu/${edicao.period}-situacao-${proposta.situation.toLowerCase()}`} className="btn btn-primary btn-sm me-2 mb-1">Treinar este tema</Link><a href={urlRedacaoAprovaUfu(edicao.period, proposta.situation)} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">Proposta e exemplo<i className="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
                                         </div>
                                         <span className="text-body-secondary">{proposta.theme}</span>
                                     </li>

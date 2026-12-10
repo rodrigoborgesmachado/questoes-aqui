@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../services/redux/loadingSlice';
 import meuDesempenhoApi from '../../../services/apiServices/meuDesempenhoApi';
+import RedacaoResumo from '../../../components/client/Redacao/RedacaoResumo';
 import StatCard from '../../../components/client/StatCard/StatCard';
 import { StackedBarList } from '../../../components/admin/Charts/BarList';
 
@@ -35,7 +36,7 @@ const DesempenhoPage = () => {
     }, [dispatch]);
 
     if (!dados) {
-        return null;
+        return <><h1 className="h3 mb-4">Meu desempenho</h1><RedacaoResumo /><p className="text-body-secondary" role="status">Aguardando o resumo das questões.</p></>;
     }
 
     const tentadas = dados.quantidadeQuestoesTentadas || 0;
@@ -48,6 +49,7 @@ const DesempenhoPage = () => {
                 <p className="text-body-secondary mb-0">Veja onde você está indo bem e o que merece mais atenção.</p>
             </div>
 
+            <RedacaoResumo />
             <div className="row g-3 mb-4">
                 <div className="col-sm-6 col-xl-3">
                     <StatCard icon="bi-pencil-square" label="Questões tentadas" value={tentadas} />

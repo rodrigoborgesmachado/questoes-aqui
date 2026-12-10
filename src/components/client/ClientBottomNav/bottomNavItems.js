@@ -7,7 +7,7 @@ const provas = { path: '/provas', label: 'Provas', icon: 'bi-journal-text', isAc
 const questoes = { path: '/questoes', label: 'Questões', icon: 'bi-list-check', isActive: (path) => path === '/questoes' || path.startsWith('/questoes/') || path === '/praticar' };
 const simulados = { path: '/simulados', label: 'Simulados', icon: 'bi-stopwatch', isActive: (path) => path === '/simulados' || path.startsWith('/simulados/') };
 const sisu = { path: '/sisu/notas-de-corte', label: 'Sisu', icon: 'bi-mortarboard', isActive: (path) => path.startsWith('/sisu/') };
-const mais = { path: '/mais', label: 'Mais', icon: 'bi-three-dots', isActive: (path) => MAIS_PATHS.includes(path) };
+const mais = { path: '/mais', label: 'Mais', icon: 'bi-three-dots', isActive: (path) => MAIS_PATHS.includes(path) || path.startsWith('/redacao/') };
 
 export const getBottomNavItems = (isAuthenticated) => [inicio, provas, questoes, isAuthenticated ? simulados : sisu, mais];
 
@@ -16,7 +16,7 @@ export const isFocusPath = (path) => path.startsWith('/simulados/prova/') || /^\
 export const getMaisGroups = (isAuthenticated) => [
     {
         title: 'Estudar',
-        links: [{ path: '/materias', label: 'Matérias e temas', icon: 'bi-diagram-3' }],
+        links: [{ path: '/materias', label: 'Matérias e temas', icon: 'bi-diagram-3' }, { path: '/redacao/ufu', label: 'Treinar redação UFU', icon: 'bi-pen' }],
     },
     {
         title: 'Provas por tipo',
