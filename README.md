@@ -26,3 +26,5 @@ O frontend utiliza `/api/Redacoes` com Bearer JWT SunSale. É necessário public
 O texto é salvo na API após um segundo sem digitação, com botão para salvar imediatamente. Uma cópia local por usuário/tentativa permite recuperar edições quando a conexão falha. Uma cópia local divergente exige a escolha explícita de recuperação. Em caso de conflito entre abas/dispositivos, atualize a tentativa e confira a cópia antes de enviar novamente. As rotas de prática usam `noindex` e não entram no sitemap.
 
 Valide com `npm test`, `npm run lint` e `npx vite build`. Para os testes de navegador: `npx playwright install chromium` e `npm run test:e2e`. Os cenários de desktop/celular simulam a API e não enviam redações ao serviço real de IA.
+
+O admin tem a seção **Redações** (`/redacoes`), com filtros por usuário, instituição, exame, proposta, edição, situação e período, além de consulta do texto, avaliação e material original. O dashboard exibe volumes de escrita e correção, usuários e notas por instituição/exame/matriz. Essas consultas usam `/api/Admin/Redacoes` e exigem administrador na API.

@@ -43,3 +43,14 @@ test('avaliações inconsistentes não exibem notas inventadas', () => {
     assert.throws(() => normalizeEssayCorrection({ ...essayCorrection, criterios: {} }), /inválido/);
     assert.equal(redacaoUrl({ propostaId: '2026-2-situacao-a', id: 'id teste' }), '/redacao/ufu/2026-2-situacao-a?tentativa=id%20teste');
 });
+
+test('aceita o contrato da avaliação de 72 pontos retornada pela API', () => {
+    const correction = structuredClone(essayCorrection);
+    correction.notaTotal = 72;
+    correction.percentualAproveitamento = 90;
+    correction.criterios.generoDiscurso.pontuacao = 20;
+    correction.criterios.leituraCompreensaoRepertorio.pontuacao = 8;
+    correction.criterios.generoDiscurso.sugestoesMelhoria = [];
+    correction.errosIdentificados = [];
+    assert.equal(normalizeEssayCorrection(correction).notaTotal, 72);
+});

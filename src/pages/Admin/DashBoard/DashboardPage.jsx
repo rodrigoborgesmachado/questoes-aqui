@@ -1,3 +1,4 @@
+import AdminRedacoesResumo from '../../../components/admin/Redacoes/AdminRedacoesResumo';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
@@ -215,6 +216,7 @@ const DashboardPage = () => {
                 <Link to="/reportes-questoes" className={`btn btn-sm ${reportesResumo.destaque ? 'btn-warning' : 'btn-outline-secondary'}`}>Ver reportes</Link>
             </div>
 
+            <AdminRedacoesResumo />
             <div className="row g-3 mb-4">
                 <KpiCard label="Respostas nos últimos 7 dias" value={formatNumber(respostasSemana)}
                     trend={<Trend current={respostasSemana} previous={respostasSemanaAnterior} />} note={`${formatNumber(hoje.certas + hoje.erradas)} hoje`} />

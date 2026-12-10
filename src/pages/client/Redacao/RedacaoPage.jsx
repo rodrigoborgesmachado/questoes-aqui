@@ -182,16 +182,23 @@ function Workspace({ entry, edition, attempt, premium, user, onReload }) {
         lock.current = true;
         setBusy(true);
         clearTimeout(timer.current);
+        setError('');
         try {
             await persist(text);
             const result = await redacoesApi.corrigir(id, version.current);
             version.current = result.versao;
             setRecord(result);
+            setError('');
             try { localStorage.removeItem(cacheKey); } catch { /* O histórico já está salvo na API. */ }
         } catch (e) {
             setError(redacaoError(e));
             // Uma desconexão pode acontecer depois de a API ter salvo a avaliação.
-            try { const latest = await redacoesApi.obter(id); version.current = latest.versao; setRecord(latest); } catch { /* Permite consultar novamente. */ }
+            try {
+                const latest = await redacoesApi.obter(id);
+                version.current = latest.versao;
+                setRecord(latest);
+                if (latest.status === 'corrigida') setError('');
+            } catch { /* Permite consultar novamente. */ }
         } finally { lock.current = false; setBusy(false); }
     };
     const startNew = async () => {
@@ -222,7 +229,7 @@ function Workspace({ entry, edition, attempt, premium, user, onReload }) {
                 </form>
                 {(corrected || inProgress || error) && <button type="button" className="btn btn-outline-secondary mt-3" disabled={busy || saving} onClick={onReload}>Atualizar tentativa</button>}
                 {inProgress && <p role="status" className="mt-3">Esta tentativa está em correção. Atualize em instantes. Se a execução foi interrompida, é possível tentar novamente após cinco minutos.</p>}
-                {inProgress && premium && <button className="btn btn-outline-primary mt-2" disabled={busy} onClick={async () => { if (lock.current) return; lock.current = true; setBusy(true); try { const result = await redacoesApi.corrigir(id, version.current); setRecord(result); version.current = result.versao; } catch (e) { setError(redacaoError(e)); } finally { lock.current = false; setBusy(false); } }}>Consultar ou retomar correção</button>}
+                {inProgress && premium && <button className="btn btn-outline-primary mt-2" disabled={busy} onClick={async () => { if (lock.current) return; lock.current = true; setBusy(true); setError(''); try { const result = await redacoesApi.corrigir(id, version.current); setRecord(result); version.current = result.versao; setError(''); } catch (e) { setError(redacaoError(e)); } finally { lock.current = false; setBusy(false); } }}>Consultar ou retomar correção</button>}
                 {corrected && premium && <button className="btn btn-primary mt-3" disabled={busy} onClick={startNew}>Escrever uma nova tentativa</button>}
                 <p className="small text-body-secondary mt-3 mb-0">A nota é uma estimativa pedagógica por IA, sem vínculo oficial com a UFU. Caligrafia e quantidade de linhas manuscritas não são avaliadas. Cada tentativa corrigida fica preservada no histórico da sua conta.</p>
             </section>

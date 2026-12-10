@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from '../../layouts/admin/AdminLayout';
 import DashboardPage from '../../pages/Admin/DashBoard/DashboardPage';
@@ -37,10 +37,15 @@ import TemasListPage from '../../components/admin/Temas/TemasListPage';
 import TemaForm from '../../components/admin/Temas/TemaForm';
 import MaterialTemaForm from '../../components/admin/Temas/MaterialTemaForm';
 
+const RedacoesPage = lazy(() => import('../../pages/Admin/Redacoes/RedacoesPage'));
+const RedacaoDetalhePage = lazy(() => import('../../pages/Admin/Redacoes/RedacoesPage').then((m) => ({ default: m.RedacaoDetalhePage })));
+
 const AdminRoutes = () => (
   <AdminLayout>
     <Routes>
       <Route path="/" element={<DashboardPage />} />
+      <Route path="/redacoes" element={<Suspense fallback={<p role="status">Carregando redações…</p>}><RedacoesPage /></Suspense>} />
+      <Route path="/redacoes/:id" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoDetalhePage /></Suspense>} />
       <Route path="/relatorios" element={<RelatoriosPage />} />
       <Route path="/provas" element={<ProvaListPage />} />
       <Route path="/provas/novo" element={<ProvaForm />} />

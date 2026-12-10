@@ -6,6 +6,7 @@ export const menuGroups = [
         items: [
             { path: '', label: 'Dashboard', icon: 'bi-speedometer2' },
             { path: 'relatorios', label: 'Relatórios', icon: 'bi-bar-chart' },
+            { path: 'redacoes', label: 'Redações', icon: 'bi-pen' },
             { path: 'provas', label: 'Provas', icon: 'bi-book' },
             { path: 'questoes', label: 'Questões', icon: 'bi-folder' },
             { path: 'temas', label: 'Matérias e temas', icon: 'bi-diagram-3' },

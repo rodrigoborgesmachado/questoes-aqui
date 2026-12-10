@@ -32,9 +32,10 @@ async function setup(page, { premium = true, authenticated = true, failCorrectio
             }
             if (path.endsWith('/corrigir')) {
                 corrections++;
-                if (failCorrection) return fulfill({ title: 'Timeout' }, 504);
+                if (failCorrection && failCorrection !== 'saved' && (failCorrection === true || corrections === 1)) return fulfill({ title: 'Correção indisponível' }, failCorrection === true ? 504 : 502);
                 const row = { ...existing, status: 'corrigida', correcao: essayCorrection, nota: 65, notaMaxima: 80, versao: existing.versao + 2 };
                 rows.set(id, row);
+                if (failCorrection === 'saved') return fulfill({ title: 'Falha de comunicação' }, 502);
                 return fulfill(row);
             }
             return existing ? fulfill(existing) : fulfill({}, 404);
@@ -109,4 +110,33 @@ test('mobile: falha preserva texto e permite recuperar cópia local', async ({ p
     await page.reload();
     await page.getByRole('button', { name: 'Recuperar texto local' }).click();
     await expect(writing).toHaveValue('Texto recuperado do navegador.');
+});
+
+test('falha anterior desaparece quando a mesma redação é corrigida com sucesso', async ({ page }) => {
+    const server = await setup(page, { failCorrection: 'once' });
+    await page.goto('/redacao/ufu/2026-2-situacao-a');
+    await page.getByRole('button', { name: 'Começar uma tentativa' }).click();
+    const writing = page.getByLabel('Sua redação', { exact: true });
+    await writing.fill('Adoção exige acompanhamento e suporte às famílias.');
+    const submit = page.getByRole('button', { name: 'Receber correção por IA' });
+    await submit.click();
+    const error = page.getByRole('alert').filter({ hasText: 'avaliação válida' });
+    await expect(error).toBeVisible();
+    await expect(submit).toBeEnabled();
+    // Sem alterar o texto: o salvamento será pulado na segunda chamada.
+    await submit.click();
+    await expect(page.getByRole('region', { name: 'Avaliação da redação' })).toContainText('65');
+    await expect(error).toHaveCount(0);
+    await expect(writing).toHaveAttribute('readonly');
+    expect(server.corrections()).toBe(2);
+});
+
+test('recuperar uma correção salva após falha de comunicação remove o alerta', async ({ page }) => {
+    await setup(page, { failCorrection: 'saved' });
+    await page.goto('/redacao/ufu/2026-2-situacao-a');
+    await page.getByRole('button', { name: 'Começar uma tentativa' }).click();
+    await page.getByLabel('Sua redação', { exact: true }).fill('Texto que foi corrigido antes da conexão cair.');
+    await page.getByRole('button', { name: 'Receber correção por IA' }).click();
+    await expect(page.getByRole('region', { name: 'Avaliação da redação' })).toContainText('65');
+    await expect(page.getByRole('alert').filter({ hasText: 'avaliação válida' })).toHaveCount(0);
 });
