@@ -18,3 +18,10 @@ export const questaoPath = (questao) => withSlug(
     `/questoes/${questao.Id}`,
     [questao.prova?.nomeProva, questao.numeroQuestao > 0 && `questao ${questao.numeroQuestao}`].filter(Boolean).join(' ')
 );
+
+export const canonicalLocation = (location, shortPath, canonicalPath) => {
+    if (!canonicalPath || canonicalPath === shortPath || location.pathname.replace(/\/+$/, '') !== shortPath) {
+        return null;
+    }
+    return `${canonicalPath}${location.search || ''}${location.hash || ''}`;
+};

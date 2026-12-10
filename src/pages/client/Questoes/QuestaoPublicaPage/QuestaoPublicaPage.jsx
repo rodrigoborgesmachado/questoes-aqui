@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import QuestionView from '../../../../components/client/QuestionView/QuestionView';
 import QuestionComments from '../../../../components/client/QuestionComments/QuestionComments';
 import Seo from '../../../../components/common/Seo/Seo';
-import { provaPath, questaoPath } from '../../../../utils/slug';
+import { canonicalLocation, provaPath, questaoPath } from '../../../../utils/slug';
 import { getQuestaoLinks, questaoDescription, questaoJsonLd, questaoLabel, questaoTitle } from '../../../../utils/seo';
 import { getQuestionSummary } from '../../../../utils/questionHtml';
 
@@ -15,12 +15,19 @@ const QuestaoPublicaPage = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
     const [questao, setQuestao] = useState(null);
     const [showComments, setShowComments] = useState(false);
     const [linksQuestao, setLinksQuestao] = useState(null);
     const links = questao && linksQuestao?.id === questao.Id ? linksQuestao : { mesmaMateria: [] };
     const answerUrl = `/praticar?id=${id}`;
+
+    useEffect(() => {
+        if (String(questao?.Id) !== id) return;
+        const destination = canonicalLocation(location, `/questoes/${id}`, questaoPath(questao));
+        if (destination) navigate(destination, { replace: true });
+    }, [questao, id, location, navigate]);
 
     useEffect(() => {
         const fetchItem = async () => {

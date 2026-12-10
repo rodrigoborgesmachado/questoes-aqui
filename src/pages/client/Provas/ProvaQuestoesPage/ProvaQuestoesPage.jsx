@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
@@ -8,7 +8,7 @@ import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesAp
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
 import QuestionListItem from '../../../../components/client/QuestionListItem/QuestionListItem';
-import { provaPath } from '../../../../utils/slug';
+import { canonicalLocation, provaPath } from '../../../../utils/slug';
 import { aulasPath } from '../../../../utils/aulas';
 import { provaDescription, provaJsonLd } from '../../../../utils/seo';
 
@@ -16,6 +16,8 @@ const QUANTITY = 10;
 
 const ProvaQuestoesPage = () => {
     const { provaId } = useParams();
+    const location = useLocation();
+    const navigate = useNavigate();
     const dispatch = useDispatch();
     const isPremium = useSelector(selectIsPremium);
     const [prova, setProva] = useState(null);
@@ -25,6 +27,12 @@ const ProvaQuestoesPage = () => {
     const [provaComAulas, setProvaComAulas] = useState(null);
     const temAulas = provaComAulas === provaId;
     const totalPages = Math.ceil(totalItens / QUANTITY);
+
+    useEffect(() => {
+        if (String(prova?.Id) !== provaId) return;
+        const destination = canonicalLocation(location, `/provas/${provaId}`, provaPath(prova));
+        if (destination) navigate(destination, { replace: true });
+    }, [prova, provaId, location, navigate]);
 
     useEffect(() => {
         const fetchProva = async () => {

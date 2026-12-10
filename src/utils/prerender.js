@@ -1,5 +1,6 @@
 import { provaPath, questaoPath, tipoPath } from './slug.js';
 import { SITE_URL } from './sitemap.js';
+import { temaPath } from './materias.js';
 import { SITE_NAME, getQuestaoLinks, htmlToText, provaDescription, provaJsonLd, questaoDescription, questaoJsonLd, questaoLabel, questaoTitle, tipoDescription, tipoTitle } from './seo.js';
 
 const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -7,6 +8,33 @@ const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace
 const link = (path, text) => `<a href="${escapeHtml(path)}">${escapeHtml(text)}</a>`;
 
 const list = (items) => (items.length ? `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>` : '');
+
+export const temaPage = (tema) => ({
+    path: temaPath(tema),
+    title: `${tema.tema} - ${tema.materia}`,
+    description: `Questões de provas anteriores sobre ${tema.tema}, em ${tema.materia}. Consulte enunciados e alternativas para estudar.`,
+    body: [
+        `<h1>${escapeHtml(tema.tema)}</h1>`,
+        `<p>${escapeHtml(tema.materia)} · ${tema.questoes.length} questões</p>`,
+        link('/materias', 'Matérias e temas'),
+        ...tema.questoes.slice(0, 10).map((questao) => `<article><h2>${link(questaoPath(questao), `${questaoLabel(questao)} – ${questao.prova?.nomeProva || 'Prova'}`)}</h2><p>${escapeHtml(htmlToText(questao.campoQuestao))}</p></article>`),
+    ].join(''),
+});
+
+// Short URLs need a canonical before JavaScript loads, including questions
+// outside the full prerender budget. Keep these documents small.
+export const shortUrlPage = (item, kind) => {
+    const path = kind === 'provas' ? provaPath(item) : questaoPath(item);
+    const shortPath = `/${kind}/${item.Id}`;
+    if (path === shortPath) return null;
+    return {
+        shortPath,
+        path,
+        title: kind === 'provas' ? item.nomeProva : questaoTitle(item),
+        description: kind === 'provas' ? provaDescription(item) : questaoDescription(item),
+        body: `<p>${link(path, 'Ver prova ou questão completa')}</p>`,
+    };
+};
 
 export const renderPage = (template, { title, description, path, jsonLd, body }) => {
     const fullTitle = `${title} | ${SITE_NAME}`;
