@@ -6,6 +6,8 @@ import SimularEnemCard from '../../../components/client/SimularEnemCard/SimularE
 import StatCard from '../../../components/client/StatCard/StatCard';
 import { selectUserCode, selectUserName } from '../../../services/redux/authSlice';
 import { putDateOnPattern, putDateOnPatternOnlyDate } from '../../../utils/functions';
+import { descreverTentativa, formatarDataTentativa } from '../../../utils/meusSimulados';
+import { formatarNota } from '../../../utils/simuladoEnem';
 import useHomeData from './useHomeData';
 import LandingPage from './LandingPage';
 import './HomePage.css';
@@ -204,6 +206,20 @@ const StudyRoutine = ({ isAuthenticated }) => {
     );
 };
 
+const UltimaTentativaEnem = ({ tentativa }) => {
+    const { concluidas, acao, url } = descreverTentativa(tentativa);
+    return (
+        <li>
+            <div className="d-flex align-items-start justify-content-between gap-3 mb-1">
+                <h3 className="h6 mb-0 home-subject-name">Enem {tentativa.ano} completo</h3>
+                <strong className="text-app-primary flex-shrink-0">{formatarNota(tentativa.media)}</strong>
+            </div>
+            <p className="small text-body-secondary mb-1">{tentativa.media != null ? 'Média geral estimada' : `${concluidas} de 3 etapas`} · {formatarDataTentativa(tentativa.created)}</p>
+            <Link to={url} className="small" aria-label={`${acao}: Enem ${tentativa.ano}`}>{acao}<i className="bi bi-arrow-right ms-2" aria-hidden="true"></i></Link>
+        </li>
+    );
+};
+
 const SimulationSummary = ({ simulations }) => (
     <section className="card border-0 shadow-sm h-100" aria-labelledby="home-simulations-title">
         <div className="card-body p-4 d-flex flex-column">
@@ -213,19 +229,20 @@ const SimulationSummary = ({ simulations }) => (
             </div>
             <p className="small text-body-secondary mb-4">Reveja seus resultados ou experimente uma prova completa.</p>
             <ResourceContent resource={simulations} label="seus simulados">
-                {simulations.data?.length > 0 ? (
+                {simulations.data?.enem || simulations.data?.simulados.length > 0 ? (
                     <ul className="home-activity-list mb-4">
-                        {simulations.data.map((item) => {
-                            const total = toCount(item.quantidadeQuestoes);
-                            const correct = toCount(item.quantidadeCertas);
+                        {simulations.data.enem && <UltimaTentativaEnem tentativa={simulations.data.enem} />}
+                        {simulations.data.simulados.map((item) => {
+                            const total = toCount(item.respondidas);
+                            const correct = toCount(item.acertos);
                             return (
                                 <li key={item.codigo}>
                                     <div className="d-flex align-items-start justify-content-between gap-3 mb-1">
-                                        <h3 className="h6 mb-0 home-subject-name">{item.prova?.nomeProva || 'Simulado'}</h3>
+                                        <h3 className="h6 mb-0 home-subject-name">{item.nomeProva || 'Simulado'}</h3>
                                         <strong className="text-app-primary flex-shrink-0">{total > 0 ? `${getPercentage(correct, total)}%` : '—'}</strong>
                                     </div>
                                     <p className="small text-body-secondary mb-1">{correct}/{total} acertos{item.created && ` · ${putDateOnPatternOnlyDate(item.created)}`}</p>
-                                    <Link to={`/simulados/resultado/${item.codigo}`} className="small" aria-label={`Ver resultado de ${item.prova?.nomeProva || 'simulado'}`}>Ver resultado<i className="bi bi-arrow-right ms-2" aria-hidden="true"></i></Link>
+                                    <Link to={`/simulados/resultado/${item.codigo}`} className="small" aria-label={`Ver resultado de ${item.nomeProva || 'simulado'}`}>Ver resultado<i className="bi bi-arrow-right ms-2" aria-hidden="true"></i></Link>
                                 </li>
                             );
                         })}

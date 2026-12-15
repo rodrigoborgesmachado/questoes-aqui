@@ -14,6 +14,7 @@ import { maskCPF } from '../../../utils/masks';
 const beneficios = [
     { texto: 'Simular o Enem completo: dois dias, redação e nota estimada por área', gratuito: false, premium: true },
     { texto: 'Treino de redação Enem e UFU com correção por IA e histórico', gratuito: false, premium: true },
+    { texto: 'Comparar a nota do Enem com o corte do Sisu', gratuito: 'Um curso por vez', premium: 'Lista de cursos' },
     { texto: 'Questões por dia', gratuito: '20', premium: 'Ilimitadas' },
     { texto: 'Simulados com cronômetro e relatório', gratuito: false, premium: true },
     { texto: 'Comentários e resoluções completos', gratuito: 'Prévia', premium: true },

@@ -21,6 +21,7 @@ const ClientFooter = () => (
                         <li><Link to="/materias" className="link-secondary">Matérias</Link></li>
                         <li><Link to="/provas" className="link-secondary">Provas anteriores</Link></li>
                         <li><Link to="/sisu/notas-de-corte" className="link-secondary">Notas de corte do Sisu</Link></li>
+                        <li><Link to="/sisu/comparar" className="link-secondary">Compare com o corte do Sisu</Link></li>
                         <li><Link to="/sisu/calculadora-enem" className="link-secondary">Média para o Sisu</Link></li>
                     </ul>
                 </nav>

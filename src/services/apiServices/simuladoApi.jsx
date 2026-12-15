@@ -6,6 +6,11 @@ const simuladoApi = {
         return response.data;
     },
 
+    getMeus: async (params) => {
+        const response = await api.get('/Simulado/meus', { params });
+        return response.data;
+    },
+
     getById: async (id) => {
         const response = await api.get('/Simulado/getById', { params: { id } });
         return response.data;

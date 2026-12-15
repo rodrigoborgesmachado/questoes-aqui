@@ -12,6 +12,7 @@ const textos = {
     comentar: { titulo: 'Comentar é Premium', texto: 'Assine o Premium para comentar e tirar suas dúvidas nas questões.' },
     aula: { titulo: 'Aulas são Premium', texto: 'Estude os temas que mais caem nesta prova com material, vídeo e questões para praticar assinando o Premium.' },
     material: { titulo: 'Material completo no Premium', texto: 'Assine o Premium para ler o material completo e assistir ao vídeo de todos os temas.' },
+    sisu: { titulo: 'A lista de cursos é Premium', texto: 'Veja em quais cursos a sua nota fica acima ou perto do corte do Sisu, com filtros por estado, turno e curso. Comparar um curso por vez é gratuito.' },
     tema: { titulo: 'Tema exclusivo do Premium', texto: 'Assine o Premium para usar todos os temas de cores e estudar do seu jeito, sem anúncios.' },
 };
 

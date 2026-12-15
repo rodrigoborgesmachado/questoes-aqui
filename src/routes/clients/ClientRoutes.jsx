@@ -41,6 +41,7 @@ import { tipoPath } from '../../utils/slug';
 
 const RedacaoPage = lazy(() => import('../../pages/client/Redacao/RedacaoPage'));
 const NotasCortePage = lazy(() => import('../../pages/client/Sisu/NotasCortePage'));
+const CompararSisuPage = lazy(() => import('../../pages/client/Sisu/CompararSisuPage'));
 const CalculadoraEnemPage = lazy(() => import('../../pages/client/Sisu/CalculadoraEnemPage'));
 const SimularEnemPage = lazy(() => import('../../pages/client/SimularEnem/SimularEnemPage'));
 const SimularEnemAnoPage = lazy(() => import('../../pages/client/SimularEnem/SimularEnemAnoPage'));
@@ -72,6 +73,7 @@ const ClientRoutes = () => {
                 {ehApp() && <Route path="/mais" element={<MaisPage />} />}
                 {!ehApp() && <Route path="/planos" element={<PlanosPage />} />}
                 <Route path="/sisu/notas-de-corte" element={<Suspense fallback={<p role="status">Carregando notas de corte...</p>}><NotasCortePage /></Suspense>} />
+                <Route path="/sisu/comparar" element={<Suspense fallback={<p role="status">Carregando...</p>}><CompararSisuPage /></Suspense>} />
                 <Route path="/sisu/calculadora-enem" element={<Suspense fallback={<p role="status">Carregando calculadora...</p>}><CalculadoraEnemPage /></Suspense>} />
                 <Route path="/enem/como-a-nota-e-calculada" element={<Suspense fallback={<p role="status">Carregando...</p>}><NotaEnemPage /></Suspense>} />
                 <Route path="/enem/simular" element={<Suspense fallback={<p role="status">Carregando...</p>}><SimularEnemPage /></Suspense>} />
