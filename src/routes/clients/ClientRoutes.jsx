@@ -42,6 +42,10 @@ import { tipoPath } from '../../utils/slug';
 const RedacaoPage = lazy(() => import('../../pages/client/Redacao/RedacaoPage'));
 const NotasCortePage = lazy(() => import('../../pages/client/Sisu/NotasCortePage'));
 const CalculadoraEnemPage = lazy(() => import('../../pages/client/Sisu/CalculadoraEnemPage'));
+const SimularEnemPage = lazy(() => import('../../pages/client/SimularEnem/SimularEnemPage'));
+const SimularEnemAnoPage = lazy(() => import('../../pages/client/SimularEnem/SimularEnemAnoPage'));
+const NotaEnemPage = lazy(() => import('../../pages/client/SimularEnem/NotaEnemPage'));
+const EtapaEnemPage = lazy(() => import('../../pages/client/SimularEnem/EtapaEnemPage'));
 
 const ClientRoutes = () => {
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
@@ -69,6 +73,9 @@ const ClientRoutes = () => {
                 {!ehApp() && <Route path="/planos" element={<PlanosPage />} />}
                 <Route path="/sisu/notas-de-corte" element={<Suspense fallback={<p role="status">Carregando notas de corte...</p>}><NotasCortePage /></Suspense>} />
                 <Route path="/sisu/calculadora-enem" element={<Suspense fallback={<p role="status">Carregando calculadora...</p>}><CalculadoraEnemPage /></Suspense>} />
+                <Route path="/enem/como-a-nota-e-calculada" element={<Suspense fallback={<p role="status">Carregando...</p>}><NotaEnemPage /></Suspense>} />
+                <Route path="/enem/simular" element={<Suspense fallback={<p role="status">Carregando...</p>}><SimularEnemPage /></Suspense>} />
+                <Route path="/enem/simular/:ano" element={<Suspense fallback={<p role="status">Carregando...</p>}><SimularEnemAnoPage /></Suspense>} />
                 <Route path="/notasCorte" element={<Navigate to="/sisu/notas-de-corte" replace />} />
                 <Route path="/calculadoraEnem" element={<Navigate to="/sisu/calculadora-enem" replace />} />
                 <Route path="/provas" element={<ProvasPage />} />
@@ -86,6 +93,9 @@ const ClientRoutes = () => {
                     <Route path="/praticar" element={<PraticarPage />} />
                     <Route path="/redacao/ufu" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoPage /></Suspense>} />
                     <Route path="/redacao/ufu/:slug" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoPage /></Suspense>} />
+                    <Route path="/redacao/enem" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoPage key="enem" tipo="enem" /></Suspense>} />
+                    <Route path="/redacao/enem/:slug" element={<Suspense fallback={<p role="status">Carregando redação…</p>}><RedacaoPage key="enem" tipo="enem" /></Suspense>} />
+                    <Route path="/enem/simular/:ano/:id/:etapa" element={<Suspense fallback={<p role="status">Carregando a etapa…</p>}><EtapaEnemPage /></Suspense>} />
                     <Route path="/simulados" element={<SimuladosPage />} />
                     <Route path="/provas/:provaId/aulas/:temaId" element={<AulaPage />} />
                     <Route path="/simulados/prova/:provaId" element={<SimuladoPage />} />

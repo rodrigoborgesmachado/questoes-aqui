@@ -1,6 +1,6 @@
 import { essayCriteria } from "../../../utils/redacao";
 const Icon = ({ name }) => <i className={`bi bi-${name}`} aria-hidden="true" />;
-export function EssayFeedback({ correction }) {
+export function EssayFeedback({ correction, criterios = essayCriteria }) {
   const c = correction;
   return (
     <section className="essay-feedback mt-4" aria-label="Avaliação da redação">
@@ -33,7 +33,7 @@ export function EssayFeedback({ correction }) {
         </div>
       )}
       <div className="essay-criteria-feedback">
-        {essayCriteria.map(([key, label, max]) => {
+        {criterios.map(([key, label, max]) => {
           const item = c.criterios[key];
           return (
             <article className="content-card" key={key}>

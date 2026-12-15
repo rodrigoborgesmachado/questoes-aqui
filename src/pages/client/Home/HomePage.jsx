@@ -1,7 +1,8 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import RedacaoResumo from '../../../components/client/Redacao/RedacaoResumo';
+import { RedacaoResumos } from '../../../components/client/Redacao/RedacaoResumo';
+import SimularEnemCard from '../../../components/client/SimularEnemCard/SimularEnemCard';
 import StatCard from '../../../components/client/StatCard/StatCard';
 import { selectUserCode, selectUserName } from '../../../services/redux/authSlice';
 import { putDateOnPattern, putDateOnPatternOnlyDate } from '../../../utils/functions';
@@ -15,7 +16,7 @@ const toCount = (value) => Number.isFinite(Number(value)) ? Math.max(0, Math.flo
 const getPercentage = (correct, total) => Math.min(100, Math.round((correct / total) * 100));
 
 const practiceItems = [
-    { to: '/redacao/ufu', icon: 'bi-pen', title: 'Redação UFU', text: 'No Premium, escreva com material de apoio e receba avaliação por IA. Cada tentativa fica no seu histórico.', action: 'Treinar redação UFU' },
+    { to: '/redacao/enem', icon: 'bi-pen', title: 'Redação Enem e UFU', text: 'No Premium, escreva com material de apoio e receba avaliação por IA. Cada tentativa fica no seu histórico.', action: 'Treinar redação' },
     { to: '/praticar?tipo=ENEM&randon=true', icon: 'bi-lightning-charge', title: 'Questões do ENEM', text: 'Treine com questões de edições anteriores e confira o gabarito após responder.', action: 'Praticar ENEM' },
     { to: '/praticar?tipo=IFTM&randon=true', icon: 'bi-bullseye', title: 'Questões do IFTM', text: 'Familiarize-se com as questões do processo seletivo do IFTM.', action: 'Praticar IFTM' },
     { to: RANDOM_PRACTICE, icon: 'bi-shuffle', title: 'Treino livre', text: 'Misture provas e assuntos para variar a sua sessão de estudo.', action: 'Sortear uma questão' },
@@ -278,7 +279,8 @@ const HomeContent = ({ isAuthenticated, userName }) => {
     return (
         <div className="home-page">
             <HomeHero isAuthenticated={isAuthenticated} userName={userName} />
-            {isAuthenticated && <RedacaoResumo />}
+            {isAuthenticated && <SimularEnemCard />}
+            {isAuthenticated && <RedacaoResumos />}
 
             {isAuthenticated && (
                 <section aria-labelledby="home-progress-title">

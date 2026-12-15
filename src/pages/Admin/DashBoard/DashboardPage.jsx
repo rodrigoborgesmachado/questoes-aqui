@@ -1,4 +1,5 @@
 import AdminRedacoesResumo from '../../../components/admin/Redacoes/AdminRedacoesResumo';
+import AdminSimuladosEnemResumo from '../../../components/admin/SimuladosEnem/AdminSimuladosEnemResumo';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
@@ -217,6 +218,7 @@ const DashboardPage = () => {
             </div>
 
             <AdminRedacoesResumo />
+            <AdminSimuladosEnemResumo />
             <div className="row g-3 mb-4">
                 <KpiCard label="Respostas nos últimos 7 dias" value={formatNumber(respostasSemana)}
                     trend={<Trend current={respostasSemana} previous={respostasSemanaAnterior} />} note={`${formatNumber(hoje.certas + hoje.erradas)} hoje`} />

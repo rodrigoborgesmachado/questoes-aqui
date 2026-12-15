@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import BaseModal from '../../../../components/common/Modals/BaseModal/BaseModal';
 import MateriaisApoioForm from '../../../../components/admin/MateriaisApoioForm/MateriaisApoioForm';
+import ProvaEnemForm from '../../../../components/admin/ProvaEnemForm/ProvaEnemForm';
 
 const createEmptyForm = () => ({
     nomeProva: '',
@@ -192,6 +193,7 @@ const ProvaForm = () => {
                 </div>
             </div>
             {isEditing ? <MateriaisApoioForm codigoProva={Number(id)} /> : <p className="text-body-secondary small mt-3 mb-0">Salve a prova para adicionar materiais de apoio.</p>}
+            {isEditing && <ProvaEnemForm codigoProva={Number(id)} />}
         </div>
     );
 };

@@ -3,12 +3,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
-import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
 import provaApi from '../../../../services/apiServices/provaApi';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
 import MateriaisApoio from '../../../../components/client/MateriaisApoio/MateriaisApoio';
+import SimuladoLink from '../../../../components/client/SimuladoLink/SimuladoLink';
 import { provaPath } from '../../../../utils/slug';
 import { ABAS_UFU, abaUfu } from '../../../../utils/vestibularUfu';
 import { ABAS_IFTM, abaIftm } from '../../../../utils/processoSeletivoIftm';
@@ -18,6 +18,8 @@ import './ProvasPage.css';
 const VestibularesUfu = lazy(() => import('./VestibularesUfu'));
 const NotasCorteUfu = lazy(() => import('./NotasCorteUfu'));
 const RedacaoUfu = lazy(() => import('./RedacaoUfu'));
+const RedacaoEnem = lazy(() => import('./RedacaoEnem'));
+const ABAS_ENEM = [{ id: 'provas', label: 'Provas', icone: 'bi-journal-bookmark' }, { id: 'redacao', label: 'Redação', icone: 'bi-pencil-square' }];
 const ProcessosIftm = lazy(() => import('./ProcessosIftm'));
 const NotasCorteIftm = lazy(() => import('./NotasCorteIftm'));
 
@@ -28,7 +30,6 @@ const QUANTITY = 12;
 const ProvasPage = () => {
     const dispatch = useDispatch();
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-    const isPremium = useSelector(selectIsPremium);
     const [searchParams, setSearchParams] = useSearchParams();
     const bancasFilter = searchParams.get('bancas') || '';
     const tiposFilter = searchParams.get('tipos') || '';
@@ -37,7 +38,8 @@ const ProvasPage = () => {
     const showTipos = !bancasFilter && !tiposFilter && !searchParams.get('todas') && !searchParams.get('page');
     const isUfu = tiposFilter === 'UFU';
     const isIftm = tiposFilter === 'IFTM';
-    const aba = isUfu ? abaUfu(searchParams.get('aba')) : isIftm ? abaIftm(searchParams.get('aba')) : 'provas';
+    const isEnem = tiposFilter === 'ENEM';
+    const aba = isUfu ? abaUfu(searchParams.get('aba')) : isIftm ? abaIftm(searchParams.get('aba')) : isEnem && searchParams.get('aba') === 'redacao' ? 'redacao' : 'provas';
     const [items, setItems] = useState([]);
     const [totalItens, setTotalItens] = useState(0);
     const [bancas, setBancas] = useState([]);
@@ -172,10 +174,10 @@ const ProvasPage = () => {
         );
     }
 
-    const abasTipo = (isUfu || isIftm) && (
+    const abasTipo = (isUfu || isIftm || isEnem) && (
         <>
             <ul className="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-4">
-                {(isUfu ? ABAS_UFU : ABAS_IFTM).map((item) => (
+                {(isUfu ? ABAS_UFU : isEnem ? ABAS_ENEM : ABAS_IFTM).map((item) => (
                     <li key={item.id} className="nav-item">
                         <button type="button" className={`nav-link text-nowrap ${aba === item.id ? 'active' : ''}`} aria-current={aba === item.id ? 'page' : undefined} onClick={() => handleAbaChange(item.id)}>
                             <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
@@ -183,10 +185,14 @@ const ProvasPage = () => {
                     </li>
                 ))}
             </ul>
-            <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+            {isEnem && <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <span><i className="bi bi-stopwatch me-2" aria-hidden="true"></i>Faça o Enem completo de um ano: os dois dias, a redação e sua nota estimada por área, com a média geral.</span>
+                <Link to="/enem/simular" className="btn btn-primary btn-sm">Simular o ano completo</Link>
+            </div>}
+            {!isEnem && <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
                 <span><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>{isUfu ? 'Vai prestar o vestibular da UFU? Prepare-se com o Aprova UFU.' : 'Vai prestar o processo seletivo do IFTM? Prepare-se com o Aprova IF.'}</span>
                 <a href={isUfu ? 'https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas' : 'https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas'} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">{isUfu ? 'Conhecer o Aprova UFU' : 'Conhecer o Aprova IF'}<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i></a>
-            </div>
+            </div>}
         </>
     );
 
@@ -198,13 +204,14 @@ const ProvasPage = () => {
                     <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Tipos de prova
                 </Link>
                 <div className="mb-4">
-                    <h1 className="h3 mb-1">{isUfu ? 'Provas da UFU' : 'Provas do IFTM'}</h1>
-                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores, notas de corte e redação da Universidade Federal de Uberlândia.' : 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.'}</p>
+                    <h1 className="h3 mb-1">{isUfu ? 'Provas da UFU' : isEnem ? 'Redação do Enem' : 'Provas do IFTM'}</h1>
+                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores, notas de corte e redação da Universidade Federal de Uberlândia.' : isEnem ? 'Como a redação do Enem é corrigida, o que zera o texto e os temas das provas anteriores.' : 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.'}</p>
                 </div>
                 {abasTipo}
                 <Suspense fallback={<p role="status">Carregando...</p>}>
                     {isUfu && (aba === 'vestibulares' ? <VestibularesUfu /> : aba === 'redacao' ? <RedacaoUfu /> : <NotasCorteUfu />)}
                     {isIftm && (aba === 'processos' ? <ProcessosIftm /> : <NotasCorteIftm />)}
+                    {isEnem && <RedacaoEnem />}
                 </Suspense>
             </>
         );
@@ -270,7 +277,7 @@ const ProvasPage = () => {
                                     <div className="d-flex flex-wrap gap-2 mt-auto">
                                         <Link to={provaPath(item)} className="btn btn-outline-secondary btn-sm">Ver questões</Link>
                                         <Link to={`/praticar?codigoProva=${item.Id}`} className="btn btn-outline-primary btn-sm">Resolver</Link>
-                                        <Link to={`/simulados/prova/${item.Id}`} className="btn btn-primary btn-sm">{!isPremium && <i className="bi bi-lock-fill me-1" title="Exclusivo Premium" aria-label="Exclusivo Premium"></i>}Simulado</Link>
+                                        <SimuladoLink codigoProva={item.Id} label="Simulado" cadeado className="btn btn-primary btn-sm" />
                                         <MateriaisApoio prova={item} />
                                     </div>
                                 </div>

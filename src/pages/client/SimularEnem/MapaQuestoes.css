@@ -1,0 +1,32 @@
+.mapa-questoes-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+    gap: 0.5rem;
+}
+
+.mapa-questoes-item {
+    position: relative;
+    min-height: 2.75rem;
+    padding-inline: 0;
+}
+
+.mapa-questoes-item.is-atual {
+    outline: 3px solid var(--bs-body-color);
+    outline-offset: 1px;
+}
+
+.mapa-questoes-revisar {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.25rem;
+    line-height: 1;
+    padding: 0.15rem;
+    font-size: 0.65rem;
+}
+
+.mapa-questoes-lateral {
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+}

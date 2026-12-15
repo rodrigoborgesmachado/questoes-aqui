@@ -25,7 +25,7 @@ function SobrePage() {
                     <li><Link to='/provas'>Provas</Link> e <Link to='/questoes'>questões</Link> com filtros por tipo de prova, matéria e banca.</li>
                     <li>Prática com correção logo após cada resposta.</li>
                     <li><Link to='/materias'>Estude</Link>, com matérias, temas e material de apoio para revisar o conteúdo.</li>
-                    <li><Link to='/sisu/notas-de-corte'>Notas de corte do Sisu</Link> e <Link to='/sisu/calculadora-enem'>calculadora de média do ENEM</Link>.</li>
+                    <li><Link to='/sisu/notas-de-corte'>Notas de corte do Sisu</Link> e <Link to='/sisu/calculadora-enem'>calculadora de média para o Sisu</Link>.</li>
                     <li>Processos seletivos anteriores e notas de corte do IFTM e da UFU, além da redação da UFU.</li>
                     <li>Desempenho por matéria e histórico de respostas para planejar a próxima revisão.</li>
                 </ul>

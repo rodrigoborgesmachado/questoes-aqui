@@ -5,7 +5,10 @@ import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import simuladoApi from '../../../../services/apiServices/simuladoApi';
 import questoesApi from '../../../../services/apiServices/questoesApi';
+import notaEnemApi from '../../../../services/apiServices/notaEnemApi';
 import ResultadoResumo, { ShareResultadoButton } from '../../../../components/client/ResultadoResumo/ResultadoResumo';
+import SimuladoLink from '../../../../components/client/SimuladoLink/SimuladoLink';
+import NotaEnemCard from '../../../../components/client/NotaEnem/NotaEnemCard';
 import { downloadFromLink, putDateOnPattern } from '../../../../utils/functions';
 import { getPercentual, getSimuladoAnterior, parseRespostas } from '../../../../utils/simuladoResultado';
 
@@ -15,6 +18,7 @@ const SimuladoResultadoPage = () => {
     const [simulado, setSimulado] = useState(null);
     const [totalQuestoes, setTotalQuestoes] = useState(0);
     const [anterior, setAnterior] = useState(null);
+    const [notaEnem, setNotaEnem] = useState(null);
 
     useEffect(() => {
         const fetchItem = async () => {
@@ -44,6 +48,9 @@ const SimuladoResultadoPage = () => {
             .catch(() => {});
         simuladoApi.getPaginated({ page: 1, quantity: 50 })
             .then((response) => setAnterior(getSimuladoAnterior(response.object || [], simulado)))
+            .catch(() => {});
+        notaEnemApi.getBySimulado(simulado.codigo)
+            .then((response) => setNotaEnem(response.success ? response.object : null))
             .catch(() => {});
     }, [simulado]);
 
@@ -86,16 +93,17 @@ const SimuladoResultadoPage = () => {
                     </>
                 )}
                 itens={respostas}
-                puladasSemNumero={Math.max(totalQuestoes - respostas.length, 0)}
-                totalQuestoes={totalQuestoes}
+                puladasSemNumero={Math.max((notaEnem?.totalQuestoes ?? totalQuestoes) - respostas.length, 0)}
+                totalQuestoes={notaEnem?.totalQuestoes ?? totalQuestoes}
                 tempo={simulado.tempo || 0}
             >
-                <Link to={`/simulados/prova/${simulado.codigoProva}`} className="btn btn-primary">Refazer simulado</Link>
+                <SimuladoLink codigoProva={simulado.codigoProva} label="Refazer simulado" />
                 <ShareResultadoButton percentual={percentual} nomeProva={simulado.prova?.nomeProva} codigoProva={simulado.codigoProva} />
                 <button type="button" className="btn btn-outline-secondary" onClick={downloadReport}>
                     <i className="bi bi-download me-1" aria-hidden="true"></i>Baixar relatório
                 </button>
             </ResultadoResumo>
+            {notaEnem && <NotaEnemCard nota={notaEnem} />}
         </div>
     );
 };

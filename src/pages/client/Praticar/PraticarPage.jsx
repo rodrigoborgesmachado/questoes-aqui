@@ -8,6 +8,7 @@ import respostasQuestoesApi from '../../../services/apiServices/respostasQuestoe
 import QuestionView from '../../../components/client/QuestionView/QuestionView';
 import QuestionComments from '../../../components/client/QuestionComments/QuestionComments';
 import ResultadoResumo, { ShareResultadoButton } from '../../../components/client/ResultadoResumo/ResultadoResumo';
+import SimuladoLink from '../../../components/client/SimuladoLink/SimuladoLink';
 import { getItensSessao, getResumoResultado, registrarResposta, registrarVisita } from '../../../utils/simuladoResultado';
 import { registrarEvento } from '../../../services/analytics';
 import { registrarRespondida, selectIsPremium } from '../../../services/redux/assinaturaSlice';
@@ -176,7 +177,7 @@ const PraticarPage = () => {
 
             {isFinished && page > 1 && (
                 <ResultadoResumo titulo={filters.codigoProva ? nomeProva : 'Sessão de prática'} subtitulo="Você chegou ao fim!" itens={itensSessao} totalQuestoes={isRandom ? 0 : total} tempo={tempo}>
-                    {filters.codigoProva && <Link to={`/simulados/prova/${filters.codigoProva}`} className="btn btn-primary">Fazer simulado</Link>}
+                    {filters.codigoProva && <SimuladoLink codigoProva={filters.codigoProva} label="Fazer simulado" />}
                     <ShareResultadoButton percentual={score.percentual} nomeProva={filters.codigoProva ? nomeProva : ''} codigoProva={filters.codigoProva} />
                     <Link to="/provas" className="btn btn-outline-secondary">Ver provas</Link>
                     <Link to="/desempenho" className={`btn ${filters.codigoProva ? 'btn-outline-secondary' : 'btn-primary'}`}>Meu desempenho</Link>

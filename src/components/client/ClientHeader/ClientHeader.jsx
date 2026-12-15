@@ -19,9 +19,12 @@ const tipoMenuItems = [['IFTM', ABAS_IFTM], ['UFU', ABAS_UFU]].map(([tipo, abas]
 const enemProvasItem = { path: '/provas?tipos=ENEM', label: 'Provas do ENEM', icon: 'bi-journal-text', tipo: 'ENEM' };
 const enemMenuItem = {
     path: '/enem', label: 'ENEM', children: [
+        { path: '/enem/simular', label: 'Simular o Enem', icon: 'bi-stopwatch' },
+        { path: '/enem/como-a-nota-e-calculada', label: 'Como a nota é calculada', icon: 'bi-graph-up' },
         enemProvasItem,
         { path: '/sisu/notas-de-corte', label: 'Notas de corte do Sisu', icon: 'bi-mortarboard' },
-        { path: '/sisu/calculadora-enem', label: 'Calculadora ENEM', icon: 'bi-calculator' },
+        { path: '/sisu/calculadora-enem', label: 'Média para o Sisu', icon: 'bi-calculator' },
+        { path: '/redacao/enem', label: 'Treinar redação Enem', icon: 'bi-pen' },
     ],
 };
 
@@ -45,6 +48,7 @@ const publicMenuItems = [
 ];
 
 const userItems = [
+    { path: '/redacao/enem', label: 'Minhas redações Enem', icon: 'bi-pen' },
     { path: '/redacao/ufu', label: 'Minhas redações UFU', icon: 'bi-pen' },
     { path: '/desempenho', label: 'Meu desempenho', icon: 'bi-graph-up' },
     { path: '/historico', label: 'Histórico de respostas', icon: 'bi-clock-history' },
@@ -59,7 +63,7 @@ const ClientHeader = () => {
     const activeTipo = location.pathname === '/provas' ? [...tipoMenuItems, enemProvasItem].find((item) => item.tipo === new URLSearchParams(location.search).get('tipos'))?.tipo : undefined;
     const isProvasActive = (location.pathname === '/provas' || location.pathname.startsWith('/provas/')) && !activeTipo;
     const activeAba = new URLSearchParams(location.search).get('aba') || 'provas';
-    const isEnemActive = activeTipo === 'ENEM' || location.pathname.startsWith('/sisu/');
+    const isEnemActive = activeTipo === 'ENEM' || location.pathname.startsWith('/sisu/') || location.pathname.startsWith('/redacao/enem') || location.pathname.startsWith('/enem/');
     const userName = useSelector(selectUserName);
     const userFoto = useSelector(selectUserFoto);
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
@@ -263,7 +267,7 @@ const ClientHeader = () => {
                                             <button type="button" className={`nav-link dropdown-toggle${isActive ? ' active' : ''}`} aria-expanded={isOpen} aria-controls={menuId} onClick={(event) => { event.stopPropagation(); setOpenNavMenu(isOpen ? null : item.path); setIsUserMenuOpen(false); }}>{item.label}</button>
                                             {isOpen && (
                                                 <ul id={menuId} className="dropdown-menu show shadow">
-                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path || (child.path === '/redacao/ufu' && location.pathname.startsWith('/redacao/ufu/')); return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
+                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path || (child.path === '/enem/simular' && location.pathname.startsWith('/enem/simular/')) || (child.path === '/redacao/ufu' && location.pathname.startsWith('/redacao/ufu/')); return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
                                                 </ul>
                                             )}
                                         </li>
