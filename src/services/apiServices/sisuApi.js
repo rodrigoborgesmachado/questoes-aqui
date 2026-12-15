@@ -15,6 +15,8 @@ const sisuApi = {
         const response = await api.get('/NotasCorteSisu/getNotasFromCursoEInstituicao', { params, timeout });
         return response.data;
     },
+    compararCurso: async (dados) => (await api.post('/ComparacaoSisu/curso', dados, { timeout })).data,
+    listarComparacao: async (dados) => (await api.post('/ComparacaoSisu/lista', dados, { timeout })).data,
     getCursosComPesos: async () => {
         const response = await api.get('/Pesos/getCursos', { timeout });
         return response.data;

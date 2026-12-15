@@ -26,6 +26,7 @@ export const getMaisGroups = (isAuthenticated) => [
         title: 'Sisu',
         links: [
             ...(isAuthenticated ? [{ path: '/sisu/notas-de-corte', label: 'Notas de corte', icon: 'bi-mortarboard' }] : []),
+            { path: '/sisu/comparar', label: 'Compare com o corte do Sisu', icon: 'bi-bullseye' },
             { path: '/sisu/calculadora-enem', label: 'Média para o Sisu', icon: 'bi-calculator' },
         ],
     },

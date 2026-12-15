@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatarNota, montarNotas } from '../../../utils/simuladoEnem';
+import { notasDoSimulado } from '../Sisu/comparacaoSisu';
 
 export default function ResultadoEnem({ simulado }) {
     const notas = montarNotas(simulado);
@@ -34,6 +35,7 @@ export default function ResultadoEnem({ simulado }) {
                 <p className="small text-body-secondary mt-3 mb-0">As áreas são calculadas pela TRI com os parâmetros do Inep, e a redação é avaliada por IA. É uma estimativa, sem vínculo com o Inep. A média geral é simples, com o mesmo peso para as cinco notas. <Link to="/enem/como-a-nota-e-calculada">Veja como a nota é calculada</Link>.</p>
                 {simulado.concluido && (
                     <div className="d-flex flex-wrap gap-2 mt-3">
+                        <Link to="/sisu/comparar" state={{ notas: notasDoSimulado(simulado) }} className="btn btn-primary btn-sm">Comparar com o corte do Sisu</Link>
                         <Link to="/sisu/calculadora-enem" className="btn btn-outline-primary btn-sm">Calcular com os pesos do curso</Link>
                         <Link to="/sisu/notas-de-corte" className="btn btn-outline-primary btn-sm">Ver notas de corte do Sisu</Link>
                     </div>

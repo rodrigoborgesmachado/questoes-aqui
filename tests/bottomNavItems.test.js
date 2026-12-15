@@ -30,7 +30,7 @@ test('the bar is hidden while answering a simulado or an avaliação', () => {
 test('the mais page keeps the links that left the top menu and the footer', () => {
     const paths = (isAuthenticated) => getMaisGroups(isAuthenticated).flatMap((group) => group.links.map((link) => link.path ?? link.href));
     const logged = paths(true);
-    for (const path of ['/enem/simular', '/enem/como-a-nota-e-calculada', '/provas?tipos=ENEM', '/provas?tipos=IFTM', '/provas?tipos=UFU', '/sisu/notas-de-corte', '/sisu/calculadora-enem', '/planos', '/sobre', '/privacidade', '/termos', '/contato']) {
+    for (const path of ['/enem/simular', '/enem/como-a-nota-e-calculada', '/provas?tipos=ENEM', '/provas?tipos=IFTM', '/provas?tipos=UFU', '/sisu/notas-de-corte', '/sisu/comparar', '/sisu/calculadora-enem', '/planos', '/sobre', '/privacidade', '/termos', '/contato']) {
         assert.ok(logged.includes(path), path);
     }
     assert.ok(logged.some((path) => path.startsWith('https://www.tabuadadivertida.com/')));

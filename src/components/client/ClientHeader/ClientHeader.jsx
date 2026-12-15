@@ -23,6 +23,7 @@ const enemMenuItem = {
         { path: '/enem/como-a-nota-e-calculada', label: 'Como a nota é calculada', icon: 'bi-graph-up' },
         enemProvasItem,
         { path: '/sisu/notas-de-corte', label: 'Notas de corte do Sisu', icon: 'bi-mortarboard' },
+        { path: '/sisu/comparar', label: 'Compare com o corte do Sisu', icon: 'bi-bullseye' },
         { path: '/sisu/calculadora-enem', label: 'Média para o Sisu', icon: 'bi-calculator' },
         { path: '/redacao/enem', label: 'Treinar redação Enem', icon: 'bi-pen' },
     ],
