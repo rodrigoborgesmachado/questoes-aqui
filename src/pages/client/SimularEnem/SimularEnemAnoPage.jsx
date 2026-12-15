@@ -11,6 +11,7 @@ import simuladosEnemApi from '../../../services/apiServices/simuladosEnemApi';
 import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { codigoBloqueio } from '../../../utils/assinatura';
 import { getLoginUrl } from '../../../utils/functions';
+import { formatarDataTentativa } from '../../../utils/meusSimulados';
 import { redacaoError } from '../../../utils/redacao';
 import { corPadrao, coresRegulares, descreverEtapa, etapaEnemUrl, formatarLimite, LINGUAS, linguasDisponiveis, montarEtapas } from '../../../utils/simuladoEnem';
 import ResultadoEnem from './ResultadoEnem';
@@ -22,7 +23,6 @@ const situacoes = {
 };
 
 const mensagemErro = (error) => error?.response?.data?.message || 'Não foi possível concluir. Confira sua conexão e tente novamente.';
-const formatarData = (value) => new Date(`${value}${/Z$|[+-]\d\d:\d\d$/.test(value) ? '' : 'Z'}`).toLocaleDateString('pt-BR');
 
 export default function SimularEnemAnoPage() {
     const ano = Number(useParams().ano);
@@ -222,7 +222,7 @@ export default function SimularEnemAnoPage() {
                     <div className="list-group">
                         {tentativas.map((item) => (
                             <button key={item.id} type="button" className={`list-group-item list-group-item-action d-flex flex-wrap justify-content-between gap-2 ${item.id === simulado?.id ? 'active' : ''}`} aria-current={item.id === simulado?.id ? 'true' : undefined} disabled={busy} onClick={() => { setPreparo(null); setParams({ tentativa: item.id }); }}>
-                                <span>Começada em {formatarData(item.created)}</span>
+                                <span>Começada em {formatarDataTentativa(item.created)}</span>
                                 <span>{item.concluido ? 'Concluída' : `${item.etapas.filter((etapa) => etapa.situacao === 'concluida').length} de 3 etapas`}</span>
                             </button>
                         ))}
