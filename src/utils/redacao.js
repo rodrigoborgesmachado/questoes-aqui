@@ -1,4 +1,5 @@
 import redacaoUfu from "../data/ufu/redacaoUfu.js";
+import redacaoEnem from "../data/enem/redacaoEnem.js";
 
 export const essayMaxLength = 20000;
 export const essayCriteria = [
@@ -8,6 +9,42 @@ export const essayCriteria = [
   ["coesaoCoerencia", "Coesão e coerência", 20],
   ["convencoesEscrita", "Convenções da escrita", 12],
 ];
+const propostas = (dados, id) => dados.editions.flatMap((process) =>
+  process.proposals.map((proposal) => ({ process, proposal, id: id(process, proposal) })));
+export const exames = {
+  ufu: {
+    slug: "ufu", instituicao: "ufu", exame: "vestibular", nome: "UFU", notaMaxima: 80,
+    criterios: essayCriteria,
+    propostas: propostas(redacaoUfu, (process, proposal) => `${process.period}-situacao-${proposal.situation.toLowerCase()}`),
+    guia: "/provas?tipos=UFU&aba=redacao",
+    titulo: "Treine sua redação para a UFU",
+    descricao: "Escolha uma proposta, leia os textos motivadores e escreva. Receba uma estimativa de nota e orientações por critério.",
+    instrucao: "Respeite o gênero e as instruções da proposta. Inclua título e assinatura fictícia quando solicitado.",
+    aviso: "A nota é uma estimativa pedagógica por IA, sem vínculo oficial com a UFU.",
+    rotulo: (edicao, situacao) => `${edicao} · Situação ${situacao}`,
+    tituloProposta: (entry) => `${entry.process.title} · Situação ${entry.proposal.situation}`,
+  },
+  enem: {
+    slug: "enem", instituicao: "enem", exame: "enem", nome: "Enem", notaMaxima: 1000,
+    criterios: [
+      ["competencia1", "Competência 1: escrita formal da língua portuguesa", 200],
+      ["competencia2", "Competência 2: compreensão da proposta e do tipo textual", 200],
+      ["competencia3", "Competência 3: seleção e organização dos argumentos", 200],
+      ["competencia4", "Competência 4: coesão e mecanismos linguísticos", 200],
+      ["competencia5", "Competência 5: proposta de intervenção", 200],
+    ],
+    propostas: propostas(redacaoEnem, (process) => process.period),
+    guia: "/provas?tipos=ENEM&aba=redacao",
+    titulo: "Treine sua redação para o Enem",
+    descricao: "Escolha um tema das provas anteriores, leia os textos motivadores e escreva um texto dissertativo-argumentativo. Receba uma estimativa de nota por competência.",
+    instrucao: "Escreva um texto dissertativo-argumentativo com proposta de intervenção que respeite os direitos humanos. Não escreva seu nome nem assine.",
+    aviso: "A nota é uma estimativa pedagógica por IA, sem vínculo oficial com o Inep.",
+    rotulo: (edicao) => `Enem ${edicao}`,
+    tituloProposta: (entry) => entry.process.title,
+  },
+};
+export const exameDaTentativa = (attempt) => exames[attempt?.instituicao] || exames.ufu;
+export const temRedacoes = (resumo) => Boolean(resumo && (resumo.rascunhos > 0 || resumo.corrigidas > 0));
 export function essayRequest({ process, proposal }, edition, text) {
   const material = edition?.[proposal.situation];
   if (!material?.command || !Array.isArray(material.prompt))
@@ -52,9 +89,9 @@ const textList = (value) =>
   Array.isArray(value) &&
   value.every((item) => typeof item === "string" && item.trim());
 const text = (value) => typeof value === "string" && !!value.trim();
-export function normalizeEssayCorrection(payload) {
+export function normalizeEssayCorrection(payload, exame = exames.ufu) {
   const data = camelKeys(payload);
-  const criteriaValid = essayCriteria.every(([key, , max]) => {
+  const criteriaValid = exame.criterios.every(([key, , max]) => {
     const criterion = data?.criterios?.[key];
     return (
       Number.isInteger(criterion?.pontuacao) &&
@@ -65,7 +102,7 @@ export function normalizeEssayCorrection(payload) {
     );
   });
   const sum = criteriaValid
-    ? essayCriteria.reduce(
+    ? exame.criterios.reduce(
         (total, [key]) => total + data.criterios[key].pontuacao,
         0,
       )
@@ -73,11 +110,11 @@ export function normalizeEssayCorrection(payload) {
   if (
     !criteriaValid ||
     typeof data.anulada !== "boolean" ||
-    data.notaMaxima !== 80 ||
+    data.notaMaxima !== exame.notaMaxima ||
     !Number.isInteger(data.notaTotal) ||
     data.notaTotal !== (data.anulada ? 0 : sum) ||
     !Number.isFinite(data.percentualAproveitamento) ||
-    Math.abs(data.percentualAproveitamento - (data.notaTotal / 80) * 100) >
+    Math.abs(data.percentualAproveitamento - (data.notaTotal / exame.notaMaxima) * 100) >
       0.011 ||
     !text(data.resumoGeral) ||
     !text(data.naturezaAvaliacao) ||
@@ -112,10 +149,8 @@ export function normalizeEssayCorrection(payload) {
   return data;
 }
 
-export const propostasUfu = redacaoUfu.editions.flatMap((process) =>
-  process.proposals.map((proposal) => ({ process, proposal,
-    id: `${process.period}-situacao-${proposal.situation.toLowerCase()}` })));
-export const redacaoUrl = (attempt) => `/redacao/ufu/${attempt.propostaId}?tentativa=${encodeURIComponent(attempt.id)}`;
+export const propostasUfu = exames.ufu.propostas;
+export const redacaoUrl = (attempt) => `/redacao/${exameDaTentativa(attempt).slug}/${attempt.propostaId}?tentativa=${encodeURIComponent(attempt.id)}`;
 export function essayMotivators(prompt) {
   return prompt.reduce((blocks, line) => {
     const image = line.match(/^!\[(.*)\]\((.*)\)$/);
@@ -125,9 +160,9 @@ export function essayMotivators(prompt) {
     return blocks;
   }, []);
 }
-export function draftRequest(entry, edition, text, versao = 0) {
+export function draftRequest(entry, edition, text, versao = 0, exame = exames.ufu) {
   const request = essayRequest(entry, edition, text.trim() ? text : "rascunho");
-  return { instituicao: "ufu", exame: "vestibular", propostaId: entry.id,
+  return { instituicao: exame.instituicao, exame: exame.exame, propostaId: entry.id,
     edicao: entry.process.period, situacao: entry.proposal.situation,
     tema: request.tema, generoTextual: request.generoTextual, proposta: request.proposta,
     textosMotivadores: request.textosMotivadores, texto: text, versao };

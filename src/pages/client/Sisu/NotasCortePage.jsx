@@ -45,7 +45,7 @@ const NotasCortePage = () => {
                     <h1 className="h3 mb-2">Notas de corte do Sisu</h1>
                     <p className="text-body-secondary mb-0">Consulte o histórico disponível por instituição, curso e modalidade de concorrência. Não é preciso entrar na conta.</p>
                 </div>
-                <Link to="/sisu/calculadora-enem" className="btn btn-outline-primary"><i className="bi bi-calculator me-2" aria-hidden="true"></i>Calculadora ENEM</Link>
+                <Link to="/sisu/calculadora-enem" className="btn btn-outline-primary"><i className="bi bi-calculator me-2" aria-hidden="true"></i>Média para o Sisu</Link>
             </header>
 
             <form className="card border-0 shadow-sm" onSubmit={search}>

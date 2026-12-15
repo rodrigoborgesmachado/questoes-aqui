@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
-import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
+import SimuladoLink from '../../../../components/client/SimuladoLink/SimuladoLink';
 import QuestionListItem from '../../../../components/client/QuestionListItem/QuestionListItem';
 import { canonicalLocation, provaPath } from '../../../../utils/slug';
 import { aulasPath } from '../../../../utils/aulas';
@@ -19,7 +19,6 @@ const ProvaQuestoesPage = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    const isPremium = useSelector(selectIsPremium);
     const [prova, setProva] = useState(null);
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
@@ -92,7 +91,7 @@ const ProvaQuestoesPage = () => {
                     <div className="d-flex flex-wrap gap-2">
                         {temAulas && <Link to={aulasPath(provaId)} className="btn btn-outline-primary"><i className="bi bi-mortarboard me-1" aria-hidden="true"></i>Aulas</Link>}
                         <Link to={`/praticar?codigoProva=${provaId}`} className="btn btn-outline-primary">Resolver em sequência</Link>
-                        <Link to={`/simulados/prova/${provaId}`} className="btn btn-primary">{!isPremium && <i className="bi bi-lock-fill me-1" title="Exclusivo Premium" aria-label="Exclusivo Premium"></i>}Fazer simulado</Link>
+                        <SimuladoLink codigoProva={provaId} label="Fazer simulado" cadeado />
                     </div>
                 </div>
             </div>

@@ -48,11 +48,11 @@ const CalculadoraEnemPage = () => {
 
     return (
         <div className="sisu-page">
-            <Seo title="Calculadora de média do ENEM" description="Simule sua média ponderada do ENEM informando as notas e os pesos de cada área do curso que você quer no Sisu." />
+            <Seo title="Calculadora de média para o Sisu" description="Calcule sua média ponderada do ENEM informando as notas e os pesos de cada área do curso que você quer no Sisu." />
             <header className="d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div className="sisu-page-heading">
                     <p className="small text-app-primary fw-semibold mb-2"><i className="bi bi-calculator me-2" aria-hidden="true"></i>Sisu · Planeje sua preparação</p>
-                    <h1 className="h3 mb-2">Calculadora de média do ENEM</h1>
+                    <h1 className="h3 mb-2">Calculadora de média para o Sisu</h1>
                     <p className="text-body-secondary mb-0">Informe suas notas e os pesos de cada área para simular a média ponderada. O cálculo é feito aqui, sem precisar de login.</p>
                 </div>
                 <Link to="/sisu/notas-de-corte" className="btn btn-outline-primary">Consultar notas de corte<i className="bi bi-arrow-right ms-2" aria-hidden="true"></i></Link>
@@ -117,7 +117,7 @@ const CalculadoraEnemPage = () => {
                             <h3 className="h6 mt-4">Como o cálculo funciona</h3>
                             <code className="sisu-formula my-3">Σ (nota × peso) ÷ Σ pesos</code>
                             <p className="small text-body-secondary">Cada nota é multiplicada pelo peso da área. A soma desses produtos é dividida pela soma dos pesos.</p>
-                            <p className="small text-body-secondary mb-0">Esta ferramenta calcula a média das notas informadas. Não calcula a TRI, não substitui os critérios da instituição e não prevê aprovação.</p>
+                            <p className="small text-body-secondary mb-0">Esta ferramenta calcula a média das notas informadas. Não calcula a TRI, não substitui os critérios da instituição e não prevê aprovação. <Link to="/enem/como-a-nota-e-calculada">Veja como a nota do Enem é calculada</Link>.</p>
                         </div>
                     </aside>
                 </div>

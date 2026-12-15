@@ -12,6 +12,8 @@ import { registrarEvento } from '../../../../services/analytics';
 import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
 import PremiumConvite, { PremiumModal } from '../../../../components/client/Assinatura/PremiumConvite';
 import { codigoBloqueio } from '../../../../utils/assinatura';
+import provasEnemApi from '../../../../services/apiServices/provasEnemApi';
+import { corPadrao, coresRegulares, LINGUAS, linguasDisponiveis, montarOrdem, numerarQuestao, temLinguagens } from '../../../../utils/simuladoEnem';
 
 const formatTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -28,14 +30,54 @@ const SimuladoPage = () => {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isFinishing, setIsFinishing] = useState(false);
     const [bloqueio, setBloqueio] = useState(null);
+    const [enem, setEnem] = useState(undefined);
+    const [posicoes, setPosicoes] = useState([]);
+    const [escolha, setEscolha] = useState({ lingua: '', cor: '' });
+    const [ordem, setOrdem] = useState(null);
     const isPremium = useSelector(selectIsPremium);
     const isBloqueado = useSelector((state) => state.assinatura.carregada) && !isPremium;
+    const isIniciado = enem === null || ordem !== null;
+    const cores = coresRegulares(posicoes);
+    const linguas = temLinguagens(enem) ? linguasDisponiveis(posicoes) : [];
 
     useEffect(() => {
+        const fetchEnem = async () => {
+            try {
+                const [response, cadernos] = await Promise.all([provasEnemApi.getByProva(provaId), provasEnemApi.getCadernos(provaId)]);
+                const lista = cadernos.success ? cadernos.object || [] : [];
+                if (!response.success || !response.object || lista.length === 0) {
+                    setEnem(null);
+                    return;
+                }
+                const linguasProva = temLinguagens(response.object) ? linguasDisponiveis(lista) : [];
+                setPosicoes(lista);
+                setEscolha({ lingua: linguasProva.length === 1 ? linguasProva[0] : '', cor: corPadrao(coresRegulares(lista)) });
+                setEnem(response.object);
+            } catch {
+                setEnem(null);
+            }
+        };
+        fetchEnem();
+    }, [provaId]);
+
+    useEffect(() => {
+        if (!isIniciado) {
+            return undefined;
+        }
         startedAt.current = Date.now();
         const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)), 1000);
         return () => clearInterval(timer);
-    }, []);
+    }, [isIniciado]);
+
+    const iniciar = () => {
+        const lista = montarOrdem(posicoes, escolha.cor, linguas.length > 0 ? escolha.lingua : null);
+        if (lista.length === 0) {
+            toast.warn('Não há questões nesse caderno.');
+            return;
+        }
+        setOrdem(lista);
+        setPage(1);
+    };
 
     const finish = async (lista) => {
         setIsConfirmOpen(false);
@@ -51,6 +93,7 @@ const SimuladoPage = () => {
                 respostas: JSON.stringify(lista),
                 codigoProva: Number(provaId),
                 tempo: Math.floor((Date.now() - startedAt.current) / 1000),
+                ...(enem && { linguaEstrangeira: linguas.length > 0 ? escolha.lingua : null, corCaderno: escolha.cor }),
             });
             if (!response.success) {
                 toast.error('Erro ao salvar o simulado.');
@@ -74,16 +117,17 @@ const SimuladoPage = () => {
     };
 
     useEffect(() => {
-        if (isFinishing || !isPremium) {
+        if (isFinishing || !isPremium || !isIniciado) {
             return;
         }
         const fetchQuestao = async () => {
             dispatch(setLoading(true));
             try {
-                const response = await questoesApi.getPaginated({ page, quantity: 1, anexos: true, codigoProva: provaId });
+                const item = ordem?.[page - 1];
+                const response = await questoesApi.getPaginated(item ? { page: 1, quantity: 1, anexos: true, id: item.codigoQuestao } : { page, quantity: 1, anexos: true, codigoProva: provaId });
                 if (response.success && response.object?.length > 0) {
-                    setQuestao(response.object[0]);
-                    setTotal(response.total || 0);
+                    setQuestao(item ? numerarQuestao(response.object[0], item.posicao) : response.object[0]);
+                    setTotal(ordem ? ordem.length : response.total || 0);
                     if (page === 1) {
                         registrarEvento('iniciar_simulado', { prova: response.object[0].prova?.nomeProva || provaId });
                     }
@@ -98,7 +142,7 @@ const SimuladoPage = () => {
             }
         };
         fetchQuestao();
-    }, [page, provaId, isFinishing, isPremium, dispatch, navigate]);
+    }, [page, provaId, isFinishing, isPremium, isIniciado, ordem, dispatch, navigate]);
 
     const handleSelect = async (resposta) => {
         dispatch(setLoading(true));
@@ -112,7 +156,7 @@ const SimuladoPage = () => {
                 codigoProva: questao.codigoProva,
                 codigoQuestao: questao.Id,
                 certa: response.object?.certa,
-                numeroQuestao: `${questao.numeroQuestao}`,
+                numeroQuestao: `${questao.numeroQuestaoProva ?? questao.numeroQuestao}`,
             }];
             setRespostas(lista);
             if (page >= total) {
@@ -139,13 +183,51 @@ const SimuladoPage = () => {
         );
     }
 
+    if (enem === undefined) {
+        return null;
+    }
+
+    if (!isIniciado) {
+        return (
+            <div className="mx-auto card border-0 shadow-sm" style={{ maxWidth: '600px' }}>
+                <div className="card-body p-4">
+                    <span className="small text-body-secondary d-block">Simulado</span>
+                    <h1 className="h4 mb-3">Enem {enem.ano} · {enem.dia}º dia</h1>
+                    {linguas.length > 1 && (
+                        <fieldset className="mb-3">
+                            <legend className="form-label fs-6">Língua estrangeira</legend>
+                            {linguas.map((lingua) => (
+                                <div key={lingua} className="form-check form-check-inline">
+                                    <input id={`lingua${lingua}`} type="radio" name="lingua" className="form-check-input" value={lingua} checked={escolha.lingua === lingua} onChange={() => setEscolha({ ...escolha, lingua })} />
+                                    <label htmlFor={`lingua${lingua}`} className="form-check-label">{LINGUAS[lingua]}</label>
+                                </div>
+                            ))}
+                        </fieldset>
+                    )}
+                    {linguas.length === 1 && <p className="mb-3">Língua estrangeira desta prova: <strong>{LINGUAS[linguas[0]]}</strong>.</p>}
+                    {cores.length > 1 && (
+                        <div className="mb-3">
+                            <label htmlFor="corCaderno" className="form-label">Cor do caderno (opcional)</label>
+                            <select id="corCaderno" className="form-select" value={escolha.cor} onChange={(event) => setEscolha({ ...escolha, cor: event.target.value })}>
+                                {cores.map((item) => <option key={item.cor} value={item.cor}>{item.numeroCaderno ? `Caderno ${item.numeroCaderno} - ` : ''}{item.cor.charAt(0)}{item.cor.slice(1).toLowerCase()}</option>)}
+                            </select>
+                            <div className="form-text">As questões aparecem na ordem e com a numeração do caderno escolhido.</div>
+                        </div>
+                    )}
+                    <p className="small text-body-secondary">No resultado você vê a nota estimada de cada área pela TRI, com os parâmetros do Inep. Questões não respondidas contam como erro na nota, como no Enem.</p>
+                    <button type="button" className="btn btn-primary" onClick={iniciar} disabled={linguas.length > 1 && !escolha.lingua}>Iniciar simulado</button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="mx-auto" style={{ maxWidth: '900px' }}>
             <PremiumModal motivo={bloqueio} onClose={() => setBloqueio(null)} />
             <ConfirmModal
                 isOpen={isConfirmOpen}
                 title="Finalizar simulado"
-                message={`Você respondeu ${respostas.length} de ${total} questões. Deseja finalizar agora? As questões não respondidas não entram no resultado.`}
+                message={`Você respondeu ${respostas.length} de ${total} questões. Deseja finalizar agora? ${enem ? 'As questões não respondidas não entram no aproveitamento, mas contam como erro na nota do Enem.' : 'As questões não respondidas não entram no resultado.'}`}
                 yesLabel="Finalizar"
                 noLabel="Continuar"
                 onYes={() => finish(respostas)}

@@ -5,8 +5,8 @@ import { registrarEvento } from '../../../services/analytics';
 import { ehApp } from '../../../services/plataforma';
 
 const textos = {
-    redacao: { titulo: 'Treino de redação é Premium', texto: 'Pratique com propostas da UFU, receba correção por IA e acompanhe o histórico das suas tentativas com o Premium.' },
-    simulado: { titulo: 'Simulados são Premium', texto: 'Faça simulados completos com cronômetro e relatório de desempenho assinando o Premium.' },
+    redacao: { titulo: 'Treino de redação é Premium', texto: 'Pratique com propostas do Enem e da UFU, receba correção por IA e acompanhe o histórico das suas tentativas com o Premium.' },
+    simulado: { titulo: 'Simulados são Premium', texto: 'Faça simulados completos com cronômetro e relatório de desempenho. Nas provas do Enem, você também recebe uma nota estimada por área, calculada pela TRI, sem vínculo com o Inep.' },
     limite: { titulo: 'Você chegou ao limite de hoje', texto: 'No plano gratuito são 20 questões por dia. Assine o Premium para resolver questões ilimitadas, sem anúncios.' },
     comentario: { titulo: 'Comentário completo no Premium', texto: 'Assine o Premium para ler a resolução comentada completa de todas as questões.' },
     comentar: { titulo: 'Comentar é Premium', texto: 'Assine o Premium para comentar e tirar suas dúvidas nas questões.' },
