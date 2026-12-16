@@ -11,14 +11,15 @@ import { ABAS_UFU } from '../../../utils/vestibularUfu';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
 import { PremiumModal } from '../Assinatura/PremiumConvite';
 
-const tipoMenuItems = [['IFTM', ABAS_IFTM], ['UFU', ABAS_UFU]].map(([tipo, abas]) => ({
-    path: `/provas?tipos=${tipo}`, label: tipo, tipo, children: [...abas.map((aba) => ({
+const criarLinkAprova = (marca) => ({ href: `https://aprova-${marca.toLowerCase()}.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=navbar`, label: `Ir para o Aprova ${marca}` });
+const tipoMenuItems = [['IFTM', ABAS_IFTM, 'IF'], ['UFU', ABAS_UFU, 'UFU']].map(([tipo, abas, marca]) => ({
+    path: `/provas?tipos=${tipo}`, label: tipo, tipo, aprova: criarLinkAprova(marca), children: [...abas.map((aba) => ({
         path: `/provas?tipos=${tipo}${aba.id === 'provas' ? '' : `&aba=${aba.id}`}`, label: aba.label, icon: aba.icone, tipo, aba: aba.id,
     })), ...(tipo === 'UFU' ? [{ path: '/redacao/ufu', label: 'Treinar redação UFU', icon: 'bi-pen' }] : [])],
 }));
 const enemProvasItem = { path: '/provas?tipos=ENEM', label: 'Provas do ENEM', icon: 'bi-journal-text', tipo: 'ENEM' };
 const enemMenuItem = {
-    path: '/enem', label: 'ENEM', children: [
+    path: '/enem', label: 'ENEM', aprova: criarLinkAprova('ENEM'), children: [
         { path: '/enem/simular', label: 'Simular o Enem', icon: 'bi-stopwatch' },
         { path: '/enem/como-a-nota-e-calculada', label: 'Como a nota é calculada', icon: 'bi-graph-up' },
         enemProvasItem,
@@ -269,6 +270,8 @@ const ClientHeader = () => {
                                             {isOpen && (
                                                 <ul id={menuId} className="dropdown-menu show shadow">
                                                     {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path || (child.path === '/enem/simular' && location.pathname.startsWith('/enem/simular/')) || (child.path === '/redacao/ufu' && location.pathname.startsWith('/redacao/ufu/')); return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
+                                                    <li><hr className="dropdown-divider" /></li>
+                                                    <li><a href={item.aprova.href} target="_blank" rel="noopener noreferrer" className="dropdown-item"><i className="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>{item.aprova.label}</a></li>
                                                 </ul>
                                             )}
                                         </li>
