@@ -41,6 +41,12 @@ export const montarPlanos = (ofertas = []) => {
     }));
 };
 
+export const descreverMenorPreco = (planos) => {
+    const plano = [...planos].sort((a, b) => a.porMes - b.porMes)[0];
+    if (!plano) return '';
+    return plano.meses > 1 ? `A partir de ${formatarPreco(plano.porMes)} por mês no plano ${plano.nome.toLowerCase()}` : `${formatarPreco(plano.valor)} por mês`;
+};
+
 export const ehPremium = (assinatura, isAdmin) => Boolean(isAdmin || assinatura?.active);
 
 export const limiteDiarioAtingido = (isPremium, respondidasHoje, limite) => !isPremium && respondidasHoje !== null && respondidasHoje >= limite;

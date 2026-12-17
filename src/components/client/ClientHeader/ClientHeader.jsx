@@ -10,6 +10,7 @@ import { ABAS_IFTM } from '../../../utils/processoSeletivoIftm';
 import { ABAS_UFU } from '../../../utils/vestibularUfu';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
 import { PremiumModal } from '../Assinatura/PremiumConvite';
+import useOferecePremium from '../Assinatura/useOferecePremium';
 
 const criarLinkAprova = (marca) => ({ href: `https://aprova-${marca.toLowerCase()}.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=navbar`, label: `Ir para o Aprova ${marca}` });
 const tipoMenuItems = [['IFTM', ABAS_IFTM, 'IF'], ['UFU', ABAS_UFU, 'UFU']].map(([tipo, abas, marca]) => ({
@@ -72,6 +73,7 @@ const ClientHeader = () => {
     const navMenuRef = useRef(null);
     const colorMenuRef = useRef(null);
     const app = ehApp();
+    const oferecePremium = useOferecePremium();
 
     useEffect(() => {
         if ((!isAuthenticated || assinaturaCarregada) && !corLiberada(color, isPremium)) {
@@ -164,6 +166,12 @@ const ClientHeader = () => {
                 <div className="container-xl position-relative">
                     <BrandLogo to="/" className="navbar-brand" onClick={closeMenus} />
                     <div className="d-flex align-items-center gap-2 order-lg-last">
+                        {oferecePremium && (
+                            <Link to="/planos" className="btn btn-warning d-none d-sm-inline-flex align-items-center gap-2" onClick={closeMenus} aria-label="Conhecer o Premium" title="Conhecer o Premium">
+                                <i className="bi bi-gem" aria-hidden="true"></i>
+                                <span className="d-lg-none d-xl-inline">Premium</span>
+                            </Link>
+                        )}
                         <div ref={colorMenuRef}>
                             <button
                                 type="button"
@@ -249,6 +257,11 @@ const ClientHeader = () => {
                     </div>
                     <div className={`collapse navbar-collapse ${isMenuOpen ? 'show' : ''}${app ? ' d-none' : ''}`}>
                         <ul className="navbar-nav me-auto ms-lg-4 gap-lg-1" onClick={closeMenus}>
+                            {oferecePremium && (
+                                <li className="nav-item d-sm-none">
+                                    <NavLink to="/planos" className="nav-link fw-semibold"><i className="bi bi-gem me-2" aria-hidden="true"></i>Conhecer o Premium</NavLink>
+                                </li>
+                            )}
                             {menuItems.map((item) => {
                                 if (item.children) {
                                     const isOpen = openNavMenu === item.path;

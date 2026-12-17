@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import BaseModal from '../../common/Modals/BaseModal/BaseModal';
 import { registrarEvento } from '../../../services/analytics';
 import { ehApp } from '../../../services/plataforma';
+import { avisoCupom, campanhaAtiva } from '../../../utils/avisoCupom';
+import PlanosLink from './PlanosLink';
+import PremiumPreco from './PremiumPreco';
+import PremiumVantagens from './PremiumVantagens';
 
 const textos = {
     redacao: { titulo: 'Treino de redação é Premium', texto: 'Pratique com propostas do Enem e da UFU, receba correção por IA e acompanhe o histórico das suas tentativas com o Premium.' },
@@ -25,6 +29,20 @@ const PremiumConvite = ({ motivo, compacto = false }) => {
             registrarEvento('paywall_view', { motivo });
         }
     }, [motivo, compacto]);
+
+    if (motivo === 'limite' && !compacto && !app) {
+        return (
+            <div className="text-center">
+                <i className="bi bi-gem display-5 text-app-primary" aria-hidden="true"></i>
+                <h2 className="h5 mt-3">{titulo}</h2>
+                <p className="text-body-secondary">Suas 20 questões gratuitas voltam amanhã. Com o Premium, você continua agora:</p>
+                <PremiumVantagens />
+                <PremiumPreco className="mt-4 mb-2" />
+                {campanhaAtiva() && <p className="small mb-2"><i className="bi bi-gift me-1" aria-hidden="true"></i>{avisoCupom.texto} Cupom <strong>{avisoCupom.codigo}</strong>. {avisoCupom.validade}.</p>}
+                <PlanosLink className="btn btn-primary mt-2">Ver planos Premium</PlanosLink>
+            </div>
+        );
+    }
 
     if (compacto) {
         return (
