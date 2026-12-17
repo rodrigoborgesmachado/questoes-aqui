@@ -48,6 +48,7 @@ function PrivacidadePage() {
                     <li>Garantir segurança e integridade da plataforma.</li>
                     <li>Permitir o funcionamento das funcionalidades disponíveis.</li>
                     <li>Processar e gerenciar a assinatura Premium.</li>
+                    <li>Enviar por e-mail ofertas e cupons de desconto do Questões Aqui.</li>
                     <li>Personalizar a experiência do usuário.</li>
                     <li>Gerar métricas internas e análises de desempenho.</li>
                     <li>Desenvolver melhorias contínuas na plataforma.</li>
@@ -56,6 +57,10 @@ function PrivacidadePage() {
                 <p className='institutional-paragraph'>
                     O tratamento de dados ocorre de acordo com as bases legais previstas na legislação aplicável, incluindo a
                     Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).
+                </p>
+                <p className='institutional-paragraph'>
+                    Você pode deixar de receber ofertas a qualquer momento pelo link no final desses e-mails. As mensagens sobre a
+                    sua conta, como confirmação de cadastro e recuperação de senha, continuam sendo enviadas.
                 </p>
 
                 <h2 className='institutional-section-title'>Compartilhamento de informações</h2>
@@ -156,7 +161,7 @@ function PrivacidadePage() {
                     indicada ao final do documento.
                 </p>
 
-                <p className='institutional-paragraph'>Última atualização: 07/12/2026</p>
+                <p className='institutional-paragraph'>Última atualização: 17/12/2026</p>
 
                 <div className='institutional-cta'>
                     <Link className='btn btn-outline-primary' to='/contato'>Falar com o suporte</Link>
