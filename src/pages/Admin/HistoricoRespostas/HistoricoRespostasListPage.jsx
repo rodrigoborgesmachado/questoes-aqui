@@ -7,12 +7,14 @@ import Pagination from '../../../components/common/Pagination/Pagination';
 import { toast } from 'react-toastify';
 import { putDateOnPattern } from '../../../utils/functions';
 import { useNavigate } from 'react-router-dom';
+import FilterComponent from '../../../components/admin/FilterComponent/FilterComponent';
 
 const HistoricoRespostasListPage = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
+    const [searchTerm, setSearchTerm] = useState('');
     const [totalItens, setTotalItens] = useState(0);
     const quantity = configService.getDefaultNumberOfItemsTable();
     const totalPages = Math.ceil(totalItens / quantity);
@@ -21,7 +23,7 @@ const HistoricoRespostasListPage = () => {
         const fetchItems = async () => {
             dispatch(setLoading(true));
             try {
-                const response = await respostasusuariosApi.getPaginated({ page, quantity });
+                const response = await respostasusuariosApi.getPaginated({ page, quantity, email: searchTerm || undefined });
                 setItems(response.object || []);
                 setTotalItens(response.total || 0);
             } catch {
@@ -31,12 +33,17 @@ const HistoricoRespostasListPage = () => {
             }
         };
         fetchItems();
-    }, [page, quantity, dispatch]);
+    }, [page, quantity, searchTerm, dispatch]);
 
     const handlePageChange = (newPage) => {
         if (newPage > 0 && newPage <= totalPages) {
             setPage(newPage);
         }
+    };
+
+    const search = ({ term } = {}) => {
+        setSearchTerm(term?.trim());
+        setPage(1);
     };
 
     return (
@@ -48,6 +55,7 @@ const HistoricoRespostasListPage = () => {
 
             <div className="card border-0 shadow-sm">
                 <div className="card-body">
+                    <FilterComponent placeHolder="Email" showTermFilter={true} submitFilter={search} />
                     <div className="table-responsive">
                         <table className="table table-hover align-middle mb-0">
                             <thead>
@@ -85,6 +93,7 @@ const HistoricoRespostasListPage = () => {
                                 ))}
                             </tbody>
                         </table>
+                        {items.length === 0 && <p className="text-center text-body-secondary py-4 mb-0">Nenhuma resposta encontrada.</p>}
                     </div>
                 </div>
                 <div className="card-footer bg-body border-0 d-flex flex-wrap justify-content-between align-items-center gap-3">

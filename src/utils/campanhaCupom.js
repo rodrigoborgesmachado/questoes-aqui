@@ -32,13 +32,14 @@ export const montarCampanha = ({ cupom, assunto, mensagem, validade }) => ({
     validade: validade || null,
 });
 
-export const filtrarDestinatarios = (items, { busca = '', inicio = '', fim = '', pendentes = false } = {}) => {
+export const filtrarDestinatarios = (items, { busca = '', inicio = '', fim = '', validado = '', pendentes = false } = {}) => {
     const termo = busca.trim().toLowerCase();
     return items.filter((item) => {
         const data = (item.created || '').slice(0, 10);
         return (!termo || `${item.nome} ${item.email}`.toLowerCase().includes(termo))
             && (!inicio || data >= inicio)
             && (!fim || data <= fim)
+            && (!validado || item.validado === (validado === 'sim'))
             && (!pendentes || podeReceber(item));
     });
 };

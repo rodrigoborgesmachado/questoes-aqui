@@ -165,11 +165,11 @@ const ClientHeader = () => {
             <nav className="navbar navbar-expand-lg py-2">
                 <div className="container-xl position-relative">
                     <BrandLogo to="/" className="navbar-brand" onClick={closeMenus} />
-                    <div className="d-flex align-items-center gap-2 order-lg-last">
+                    <div className="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 order-lg-last">
                         {oferecePremium && (
-                            <Link to="/planos" className="btn btn-warning d-none d-sm-inline-flex align-items-center gap-2" onClick={closeMenus} aria-label="Conhecer o Premium" title="Conhecer o Premium">
+                            <Link to="/planos" className="btn btn-warning d-inline-flex align-items-center gap-2" onClick={closeMenus} aria-label="Conhecer o Premium" title="Conhecer o Premium">
                                 <i className="bi bi-gem" aria-hidden="true"></i>
-                                <span className="d-lg-none d-xl-inline">Premium</span>
+                                <span className="d-none d-sm-inline d-lg-none d-xl-inline">Premium</span>
                             </Link>
                         )}
                         <div ref={colorMenuRef}>
