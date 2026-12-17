@@ -39,16 +39,6 @@ const menuItems = [
     { path: '/materias', label: 'Estude' },
 ];
 
-const publicMenuItems = [
-    { path: '/', label: 'Início', end: true },
-    ...tipoMenuItems,
-    enemMenuItem,
-    { path: '/provas', label: 'Provas' },
-    { path: '/questoes', label: 'Questões' },
-    { path: '/materias', label: 'Estude' },
-    { path: '/sobre', label: 'Sobre' },
-];
-
 const userItems = [
     { path: '/redacao/enem', label: 'Minhas redações Enem', icon: 'bi-pen' },
     { path: '/redacao/ufu', label: 'Minhas redações UFU', icon: 'bi-pen' },
@@ -259,7 +249,7 @@ const ClientHeader = () => {
                     </div>
                     <div className={`collapse navbar-collapse ${isMenuOpen ? 'show' : ''}${app ? ' d-none' : ''}`}>
                         <ul className="navbar-nav me-auto ms-lg-4 gap-lg-1" onClick={closeMenus}>
-                            {(isAuthenticated ? menuItems : publicMenuItems).map((item) => {
+                            {menuItems.map((item) => {
                                 if (item.children) {
                                     const isOpen = openNavMenu === item.path;
                                     const isActive = item === enemMenuItem ? isEnemActive : item.tipo === activeTipo || (item.tipo === 'UFU' && location.pathname.startsWith('/redacao/ufu'));
@@ -287,11 +277,6 @@ const ClientHeader = () => {
                                     </li>
                                 );
                             })}
-                            {!isAuthenticated && (
-                                <li className="nav-item">
-                                    <NavLink to="/criar-conta" className="nav-link">Criar conta</NavLink>
-                                </li>
-                            )}
                         </ul>
                     </div>
                 </div>
