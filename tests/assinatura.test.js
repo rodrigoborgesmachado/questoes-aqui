@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codigoBloqueio, cpfValido, ehPremium, LIMITE_DIARIO, limiteDiarioAtingido, montarPlanos, PREMIUM_REQUIRED, simNao, somenteDigitos } from '../src/utils/assinatura.js';
+import { codigoBloqueio, cpfValido, descreverMenorPreco, ehPremium, LIMITE_DIARIO, limiteDiarioAtingido, montarPlanos, PREMIUM_REQUIRED, simNao, somenteDigitos } from '../src/utils/assinatura.js';
 
 test('only 403 responses with a known code block the user', () => {
     assert.equal(codigoBloqueio({ response: { status: 403, data: { message: PREMIUM_REQUIRED } } }), PREMIUM_REQUIRED);
@@ -32,6 +32,14 @@ test('plans are ordered by duration with the saving over the monthly price', () 
         ['questoes-aqui-anual', 12, 25, true],
     ]);
     assert.deepEqual(montarPlanos(), []);
+});
+
+test('lowest price is shown per month and hidden without plans', () => {
+    const mensal = { Key: 'mensal', Name: 'Mensal', Amount: 19.9, Durationdays: 30 };
+    const anual = { Key: 'anual', Name: 'Anual', Amount: 179, Durationdays: 365 };
+    assert.match(descreverMenorPreco(montarPlanos([mensal, anual])), /^A partir de R\$\s14,92 por mês no plano anual$/);
+    assert.match(descreverMenorPreco(montarPlanos([mensal])), /^R\$\s19,90 por mês$/);
+    assert.equal(descreverMenorPreco([]), '');
 });
 
 test('admins and active subscriptions are premium', () => {

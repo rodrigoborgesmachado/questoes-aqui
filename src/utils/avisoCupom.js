@@ -25,10 +25,12 @@ export const fecharAviso = () => {
     } catch { /* O aviso volta no próximo acesso. */ }
 };
 
+export const campanhaAtiva = (agora = Date.now()) => agora <= Date.parse(avisoCupom.fim);
+
 export const linkAviso = `/planos?cupom=${encodeURIComponent(normalizarCupom(avisoCupom.codigo))}`;
 
 export const deveExibirAviso = ({ app, isAuthenticated, isPremium, assinatura, pathname, agora = Date.now() }) => !app
     && !isPremium
     && (!isAuthenticated || Boolean(assinatura))
-    && agora <= Date.parse(avisoCupom.fim)
+    && campanhaAtiva(agora)
     && !ROTAS_SEM_AVISO.some((rota) => rota.test(pathname));

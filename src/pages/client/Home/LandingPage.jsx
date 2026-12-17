@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import PlanosLink from '../../../components/client/Assinatura/PlanosLink';
+import PremiumPreco from '../../../components/client/Assinatura/PremiumPreco';
+import PremiumSelo from '../../../components/client/Assinatura/PremiumSelo';
+import PremiumVantagens from '../../../components/client/Assinatura/PremiumVantagens';
 import Seo from '../../../components/common/Seo/Seo';
 import { ehApp } from '../../../services/plataforma';
+import { planoGratuito } from '../../../utils/premiumVantagens';
 import './LandingPage.css';
 
 const studySteps = [
@@ -23,10 +28,10 @@ const enemResults = [
 ];
 
 const benefits = [
-    { icon: 'bi-pen', title: 'Treine redação para o Enem e a UFU', text: 'No Premium, escreva a partir de propostas de anos anteriores com textos motivadores, receba avaliação por IA e acompanhe cada tentativa no histórico.' },
+    { icon: 'bi-pen', title: 'Treine redação para o Enem e a UFU', premium: true, text: 'Escreva a partir de propostas de anos anteriores com textos motivadores, receba avaliação por IA e acompanhe cada tentativa no histórico.' },
     { icon: 'bi-bar-chart', title: 'Enxergue seu aproveitamento', text: 'Consulte os acertos e erros registrados e o desempenho por matéria quando houver dados disponíveis.' },
     { icon: 'bi-clock-history', title: 'Tenha um histórico para revisitar', text: 'Volte às suas respostas e refaça uma questão para conferir se o conteúdo ficou mais claro.' },
-    { icon: 'bi-stopwatch', title: 'Treine em modo simulado', text: 'Com o Premium, resolva uma sequência de questões com cronômetro e consulte o resultado ao finalizar.' },
+    { icon: 'bi-stopwatch', title: 'Treine em modo simulado', premium: true, text: 'Resolva uma sequência de questões com cronômetro e consulte o resultado ao finalizar.' },
 ];
 
 const questions = [
@@ -125,6 +130,41 @@ const LandingPage = () => (
                 ))}
             </ol>
         </section>
+
+        {!ehApp() && (
+            <section className="landing-section" aria-labelledby="landing-premium-title">
+                <div className="landing-section-heading">
+                    <p className="landing-kicker"><i className="bi bi-gem me-2" aria-hidden="true"></i>Gratuito ou Premium</p>
+                    <h2 id="landing-premium-title">Comece grátis. Vá além quando quiser.</h2>
+                    <p className="text-body-secondary mb-0">A conta gratuita já permite praticar todos os dias. O Premium completa a sua preparação.</p>
+                </div>
+                <div className="row g-3">
+                    <div className="col-lg-5">
+                        <div className="card h-100">
+                            <div className="card-body p-4 d-flex flex-column">
+                                <h3 className="h5 mb-3">Gratuito</h3>
+                                <ul className="list-unstyled small mb-4">
+                                    {planoGratuito.map((item) => <li key={item} className="d-flex gap-2 mb-2"><i className="bi bi-check2 text-app-primary" aria-hidden="true"></i>{item}</li>)}
+                                </ul>
+                                <Link to="/criar-conta" className="btn btn-outline-primary align-self-start mt-auto">Criar conta grátis</Link>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="col-lg-7">
+                        <div className="card h-100 border-primary">
+                            <div className="card-body p-4 d-flex flex-column">
+                                <h3 className="h5 mb-3"><i className="bi bi-gem text-app-primary me-2" aria-hidden="true"></i>Premium</h3>
+                                <PremiumVantagens />
+                                <p className="small text-body-secondary mt-3">Também inclui simulados com cronômetro e aulas dos temas que mais caem em cada prova.</p>
+                                <PremiumPreco className="mb-3" />
+                                <PlanosLink className="btn btn-primary align-self-start mt-auto">Conhecer os planos</PlanosLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p className="small text-body-secondary mt-3 mb-0">As notas do Enem e da redação são estimativas, sem vínculo com o Inep ou a UFU.</p>
+            </section>
+        )}
 
         <section className="landing-section" aria-labelledby="landing-review-title">
             <div className="landing-section-heading">
@@ -228,22 +268,11 @@ const LandingPage = () => (
                 {benefits.map((benefit) => (
                     <div key={benefit.title} className="d-flex gap-3">
                         <span className="client-icon-circle flex-shrink-0"><i className={`bi ${benefit.icon} fs-5`} aria-hidden="true"></i></span>
-                        <div><h3 className="h6 mb-1">{benefit.title}</h3><p className="small text-body-secondary mb-0">{benefit.text}</p></div>
+                        <div><h3 className="h6 mb-1">{benefit.title}{benefit.premium && <> <PremiumSelo /></>}</h3><p className="small text-body-secondary mb-0">{benefit.text}</p></div>
                     </div>
                 ))}
             </div>
         </section>
-
-        {!ehApp() && (
-            <section className="landing-about" aria-labelledby="landing-premium-title">
-                <div>
-                    <p className="landing-kicker"><i className="bi bi-gem me-2" aria-hidden="true"></i>Questões Aqui Premium</p>
-                    <h2 id="landing-premium-title" className="h4">Quer estudar sem limites?</h2>
-                    <p className="text-body-secondary mb-2">Comece grátis com até 20 questões por dia. Quando quiser ir além, o Premium libera questões ilimitadas, o Enem completo com nota estimada, redação Enem e UFU com correção por IA, simulados, comentários completos e aulas por prova, sem anúncios.</p>
-                    <Link to="/planos" className="small fw-semibold">Conhecer os planos<i className="bi bi-arrow-right ms-2" aria-hidden="true"></i></Link>
-                </div>
-            </section>
-        )}
 
         <section className="landing-about" aria-labelledby="landing-about-title">
             <div>

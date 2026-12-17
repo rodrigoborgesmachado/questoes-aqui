@@ -1,10 +1,13 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import PremiumHomeCard from '../../../components/client/Assinatura/PremiumHomeCard';
+import PremiumSelo from '../../../components/client/Assinatura/PremiumSelo';
 import { RedacaoResumos } from '../../../components/client/Redacao/RedacaoResumo';
 import SimularEnemCard from '../../../components/client/SimularEnemCard/SimularEnemCard';
 import StatCard from '../../../components/client/StatCard/StatCard';
 import { selectUserCode, selectUserName } from '../../../services/redux/authSlice';
+import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { putDateOnPattern, putDateOnPatternOnlyDate } from '../../../utils/functions';
 import { descreverTentativa, formatarDataTentativa } from '../../../utils/meusSimulados';
 import { formatarNota } from '../../../utils/simuladoEnem';
@@ -18,11 +21,11 @@ const toCount = (value) => Number.isFinite(Number(value)) ? Math.max(0, Math.flo
 const getPercentage = (correct, total) => Math.min(100, Math.round((correct / total) * 100));
 
 const practiceItems = [
-    { to: '/redacao/enem', icon: 'bi-pen', title: 'Redação Enem e UFU', text: 'No Premium, escreva com material de apoio e receba avaliação por IA. Cada tentativa fica no seu histórico.', action: 'Treinar redação' },
+    { to: '/redacao/enem', icon: 'bi-pen', title: 'Redação Enem e UFU', premium: true, text: 'Escreva com material de apoio e receba avaliação por IA. Cada tentativa fica no seu histórico.', action: 'Treinar redação' },
     { to: '/praticar?tipo=ENEM&randon=true', icon: 'bi-lightning-charge', title: 'Questões do ENEM', text: 'Treine com questões de edições anteriores e confira o gabarito após responder.', action: 'Praticar ENEM' },
     { to: '/praticar?tipo=IFTM&randon=true', icon: 'bi-bullseye', title: 'Questões do IFTM', text: 'Familiarize-se com as questões do processo seletivo do IFTM.', action: 'Praticar IFTM' },
     { to: RANDOM_PRACTICE, icon: 'bi-shuffle', title: 'Treino livre', text: 'Misture provas e assuntos para variar a sua sessão de estudo.', action: 'Sortear uma questão' },
-    { to: '/provas', icon: 'bi-stopwatch', title: 'Modo simulado', text: 'No Premium, escolha uma prova, acompanhe o cronômetro e veja o resultado ao finalizar.', action: 'Escolher uma prova' },
+    { to: '/provas', icon: 'bi-stopwatch', title: 'Modo simulado', premium: true, text: 'Escolha uma prova, acompanhe o cronômetro e veja o resultado ao finalizar.', action: 'Escolher uma prova' },
 ];
 
 const exploreItems = [
@@ -30,12 +33,12 @@ const exploreItems = [
     { to: '/questoes', icon: 'bi-collection', title: 'Banco de questões', text: 'Filtre por matéria, banca ou tipo de prova para encontrar o conteúdo que procura.', action: 'Buscar questões' },
 ];
 
-const ActionCard = ({ item, columns = 'col-sm-6 col-xl-3' }) => (
+const ActionCard = ({ item, columns = 'col-sm-6 col-xl-3', comSelo = false }) => (
     <div className={columns}>
         <Link to={item.to} className="card border-0 shadow-sm h-100 text-decoration-none client-action-card home-action-card">
             <div className="card-body p-4">
                 <span className="client-icon-circle mb-3"><i className={`bi ${item.icon} fs-5`} aria-hidden="true"></i></span>
-                <h3 className="h6 mb-2">{item.title}</h3>
+                <h3 className="h6 mb-2">{item.title}{comSelo && item.premium && <> <PremiumSelo /></>}</h3>
                 <p className="small text-body-secondary mb-4">{item.text}</p>
                 <span className="home-action-label mt-auto">{item.action}<i className="bi bi-arrow-right" aria-hidden="true"></i></span>
             </div>
@@ -281,6 +284,7 @@ const GuestBenefits = () => (
 
 const HomeContent = ({ isAuthenticated, userName }) => {
     const { analysis, history, simulations, retry } = useHomeData(isAuthenticated);
+    const isPremium = useSelector(selectIsPremium);
     const data = analysis.data;
     const ready = analysis.status === 'ready';
     const attempted = toCount(data?.quantidadeQuestoesTentadas);
@@ -296,6 +300,7 @@ const HomeContent = ({ isAuthenticated, userName }) => {
     return (
         <div className="home-page">
             <HomeHero isAuthenticated={isAuthenticated} userName={userName} />
+            {isAuthenticated && <PremiumHomeCard />}
             {isAuthenticated && <SimularEnemCard />}
             {isAuthenticated && <RedacaoResumos />}
 
@@ -326,7 +331,7 @@ const HomeContent = ({ isAuthenticated, userName }) => {
             <section aria-labelledby="home-practice-title">
                 <h2 id="home-practice-title" className="h5 mb-1">Como você quer estudar hoje?</h2>
                 <p className="small text-body-secondary mb-3">Escolha um objetivo e vá direto para a prática.</p>
-                <div className="row g-3">{practiceItems.map((item) => <ActionCard key={item.to} item={item} />)}</div>
+                <div className="row g-3">{practiceItems.map((item) => <ActionCard key={item.to} item={item} comSelo={!isPremium} />)}</div>
             </section>
 
             <div className="row g-4">
