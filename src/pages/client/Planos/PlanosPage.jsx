@@ -105,6 +105,7 @@ const PlanosPage = () => {
             <div className="text-center mb-4">
                 <h1 className="h3 mb-2"><i className="bi bi-gem text-app-primary me-2" aria-hidden="true"></i>Questões Aqui Premium</h1>
                 <p className="text-body-secondary mb-0">Estude sem limites e sem anúncios. Cancele quando quiser.</p>
+                {!isPremium && <a href="#planos-comparacao" className="small">Ver tudo o que está incluído</a>}
             </div>
 
             {isPremium && (
@@ -117,31 +118,8 @@ const PlanosPage = () => {
                 </div>
             )}
 
-            <div className="card border-0 shadow-sm mb-4">
-                <div className="table-responsive">
-                    <table className="table align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th scope="col">Recurso</th>
-                                <th scope="col" className="text-center">Gratuito</th>
-                                <th scope="col" className="text-center">Premium</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {beneficios.map((item) => (
-                                <tr key={item.texto}>
-                                    <td>{item.texto}</td>
-                                    <td className="text-center"><Valor valor={item.gratuito} /></td>
-                                    <td className="text-center fw-semibold"><Valor valor={item.premium} /></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
             {!isPremium && (
-                <form onSubmit={handleAssinar}>
+                <form className="mb-5" onSubmit={handleAssinar}>
                     {erroPlanos && <div className="alert alert-warning" role="alert">Não foi possível carregar os planos agora. Tente novamente em instantes.</div>}
                     <div className="row g-3 mb-4" role="radiogroup" aria-label="Planos">
                         {planos.map((plano) => (
@@ -190,6 +168,30 @@ const PlanosPage = () => {
                     )}
                 </form>
             )}
+
+            <h2 id="planos-comparacao" className="h5 mb-3" style={{ scrollMarginTop: '8rem' }}>Compare o Gratuito e o Premium</h2>
+            <div className="card border-0 shadow-sm">
+                <div className="table-responsive">
+                    <table className="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Recurso</th>
+                                <th scope="col" className="text-center">Gratuito</th>
+                                <th scope="col" className="text-center">Premium</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {beneficios.map((item) => (
+                                <tr key={item.texto}>
+                                    <td>{item.texto}</td>
+                                    <td className="text-center"><Valor valor={item.gratuito} /></td>
+                                    <td className="text-center fw-semibold"><Valor valor={item.premium} /></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     );
 };

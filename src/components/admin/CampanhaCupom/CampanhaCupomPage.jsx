@@ -18,7 +18,7 @@ const CampanhaCupomPage = () => {
     const [items, setItems] = useState([]);
     const [restante, setRestante] = useState(0);
     const [limiteDiario, setLimiteDiario] = useState(0);
-    const [filtros, setFiltros] = useState({ busca: '', inicio: '', fim: '', pendentes: true });
+    const [filtros, setFiltros] = useState({ busca: '', inicio: '', fim: '', validado: '', pendentes: true });
     const [selecionados, setSelecionados] = useState(() => new Set());
     const [page, setPage] = useState(1);
     const [previa, setPrevia] = useState('');
@@ -182,13 +182,22 @@ const CampanhaCupomPage = () => {
                             <label className="form-label" htmlFor="campanha-fim">Cadastro até</label>
                             <input id="campanha-fim" name="fim" type="date" className="form-control" value={filtros.fim} onChange={changeFiltro} />
                         </div>
-                        <div className="col-md-4">
+                        <div className="col-6 col-md-2">
+                            <label className="form-label" htmlFor="campanha-validado">Email validado</label>
+                            <select id="campanha-validado" name="validado" className="form-select" value={filtros.validado} onChange={changeFiltro}>
+                                <option value="">Todos</option>
+                                <option value="sim">Sim</option>
+                                <option value="nao">Não</option>
+                            </select>
+                        </div>
+                        <div className="col-md-2">
                             <div className="form-check mb-2">
                                 <input id="campanha-pendentes" name="pendentes" type="checkbox" className="form-check-input" checked={filtros.pendentes} onChange={changeFiltro} />
                                 <label className="form-check-label" htmlFor="campanha-pendentes">Só quem ainda não recebeu</label>
                             </div>
                         </div>
                     </div>
+                    <p className="small text-body-secondary">A lista tem os usuários com email validado e os não validados que já responderam alguma questão.</p>
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <div className="form-check">
                             <input id="campanha-todos" type="checkbox" className="form-check-input" checked={todosSelecionados} onChange={alternarTodos} disabled={enviando || disponiveis.length === 0} />
@@ -215,6 +224,7 @@ const CampanhaCupomPage = () => {
                                     <th scope="col">Nome</th>
                                     <th scope="col">Email</th>
                                     <th scope="col">Cadastro</th>
+                                    <th scope="col">Validado</th>
                                     <th scope="col">Situação</th>
                                 </tr>
                             </thead>
@@ -227,6 +237,7 @@ const CampanhaCupomPage = () => {
                                         <td data-label="Nome">{item.nome}</td>
                                         <td data-label="Email" className="text-break">{item.email}</td>
                                         <td data-label="Cadastro">{putDateOnPattern(item.created)}</td>
+                                        <td data-label="Validado"><span className={`badge ${item.validado ? 'text-bg-success' : 'text-bg-secondary'}`}>{item.validado ? 'Sim' : 'Não'}</span></td>
                                         <td data-label="Situação"><span className={`badge ${getStatusEnvio(item.status).badge}`}>{getStatusEnvio(item.status).label}</span></td>
                                     </tr>
                                 ))}
