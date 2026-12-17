@@ -8,6 +8,7 @@ import { selectIsPremium, setAssinatura } from '../../../services/redux/assinatu
 import { setLoading } from '../../../services/redux/loadingSlice';
 import { registrarEvento } from '../../../services/analytics';
 import { cpfValido, formatarPreco, montarPlanos } from '../../../utils/assinatura';
+import { lerCupom, marcarCupomEnviado, normalizarCupom, salvarCupom } from '../../../utils/cupom';
 import { getLoginUrl, putDateOnPatternOnlyDate } from '../../../utils/functions';
 import { maskCPF } from '../../../utils/masks';
 
@@ -43,6 +44,7 @@ const PlanosPage = () => {
     const [erroPlanos, setErroPlanos] = useState(false);
     const [selecionado, setSelecionado] = useState('');
     const [cpf, setCpf] = useState('');
+    const [cupom, setCupom] = useState(lerCupom);
 
     useEffect(() => {
         registrarEvento('view_planos');
@@ -61,8 +63,16 @@ const PlanosPage = () => {
         }
     }, [isAuthenticated, dispatch]);
 
+    const handleCupom = (event) => {
+        setCupom(event.target.value);
+        salvarCupom(event.target.value);
+    };
+
     const handleAssinar = async (event) => {
         event.preventDefault();
+        if (!isAuthenticated) {
+            return;
+        }
         const plano = planos.find((item) => item.chave === selecionado);
         if (!plano) {
             toast.warning('Escolha um plano.');
@@ -74,11 +84,12 @@ const PlanosPage = () => {
         }
         dispatch(setLoading(true));
         try {
-            const response = await assinaturasApi.assinar(plano.chave, cpf);
+            const response = await assinaturasApi.assinar(plano.chave, cpf, normalizarCupom(cupom));
             if (!response.success || !response.object) {
                 toast.error(response.message || 'Não foi possível iniciar a assinatura.');
                 return;
             }
+            marcarCupomEnviado(cupom);
             registrarEvento('begin_checkout', { currency: 'BRL', value: plano.valor, items: [{ item_id: plano.chave, item_name: plano.nome, price: plano.valor }] });
             window.location.href = response.object;
         } catch {
@@ -153,6 +164,9 @@ const PlanosPage = () => {
                     {planos.length > 0 && (
                         <div className="card border-0 shadow-sm mx-auto" style={{ maxWidth: '480px' }}>
                             <div className="card-body p-4">
+                                <label htmlFor="planos-cupom" className="form-label">Cupom de desconto (opcional)</label>
+                                <input id="planos-cupom" className="form-control text-uppercase mb-1" autoComplete="off" maxLength={50} value={cupom} onChange={handleCupom} />
+                                <p className="small text-body-secondary">O desconto aparece na tela de pagamento.</p>
                                 {isAuthenticated ? (
                                     <>
                                         <label htmlFor="planos-cpf" className="form-label">CPF</label>

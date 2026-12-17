@@ -4,8 +4,8 @@ import api from './serviceApi';
 export const PEDIDOS_OFERTAS_URL = `${import.meta.env.PROD ? 'https://api-pedido.sunsalesystem.com.br' : 'https://localhost:7157'}/public/questoes-aqui/offers`;
 
 const assinaturasApi = {
-    assinar: async (offerKey, cpf) => {
-        const response = await api.post('/Assinaturas/assinar', { offerKey, cpf });
+    assinar: async (offerKey, cpf, couponCode) => {
+        const response = await api.post('/Assinaturas/assinar', { offerKey, cpf, couponCode: couponCode || undefined });
         return response.data;
     },
 
