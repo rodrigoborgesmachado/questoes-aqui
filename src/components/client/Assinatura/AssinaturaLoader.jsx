@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import assinaturasApi from '../../../services/apiServices/assinaturasApi';
 import { selectIsPremium, setAssinatura, setLimiteDiario } from '../../../services/redux/assinaturaSlice';
+import { descartarCupomEnviado } from '../../../utils/cupom';
 
 const ADSENSE_URL = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3347108086327951';
 
@@ -16,7 +17,10 @@ const AssinaturaLoader = () => {
             return;
         }
         assinaturasApi.minha()
-            .then((response) => dispatch(setAssinatura(response.success ? response.object : null)))
+            .then((response) => {
+                if (response.success && response.object?.active) descartarCupomEnviado();
+                dispatch(setAssinatura(response.success ? response.object : null));
+            })
             .catch(() => dispatch(setAssinatura(null)));
         assinaturasApi.limiteDiario()
             .then((response) => response.success && dispatch(setLimiteDiario(response.object)))

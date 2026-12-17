@@ -8,9 +8,11 @@ import { Provider } from 'react-redux';
 import store from './services/redux/store';
 import { applyTheme, getStoredTheme } from './utils/themeMode';
 import { iniciarAnalytics } from './services/analytics';
+import { capturarCupom } from './utils/cupom';
 
 applyTheme(getStoredTheme());
 iniciarAnalytics();
+capturarCupom(window.location.search);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
