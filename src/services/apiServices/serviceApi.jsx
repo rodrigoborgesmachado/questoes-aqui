@@ -1,4 +1,5 @@
 import axios from "axios";
+import { toast } from "react-toastify";
 import getCurrentEnvConfig from "../../config/envConfig";
 import Config from "../../config/storageConfiguration";
 import storageService from "../storageService";
@@ -37,6 +38,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !isTokenRequest && !isPublicQuestoesRequest(error.config?.url) && getToken()) {
       Object.values(Config).forEach((key) => storageService.removeItem(key));
       window.dispatchEvent(new Event("unauthorized"));
+    }
+
+    if (error.response?.status === 500 && error.response.data?.message) {
+      toast.error(error.response.data.message, { toastId: "erro-servidor" });
     }
 
     return Promise.reject(error);
