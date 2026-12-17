@@ -8,6 +8,7 @@ import RecoverPasswordPage from '../../pages/common/RecoverPasswordPage/RecoverP
 import ResetPasswordPage from '../../pages/common/ResetPasswordPage/ResetPasswordPage';
 import CreateAccountPage from '../../pages/common/CreateAccountPage/CreateAccountPage';
 import ValidateAccountPage from '../../pages/common/ValidateAccountPage/ValidateAccountPage';
+import DescadastrarEmailPage from '../../pages/common/DescadastrarEmailPage/DescadastrarEmailPage';
 import HomePage from '../../pages/client/Home/HomePage';
 import ProvasPage from '../../pages/client/Provas/ProvasPage/ProvasPage';
 import ProvaQuestoesPage from '../../pages/client/Provas/ProvaQuestoesPage/ProvaQuestoesPage';
@@ -64,6 +65,7 @@ const ClientRoutes = () => {
             <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
             <Route path="/resetpass/:guid" element={<ResetPasswordPage />} />
             <Route path="/valida/:guid" element={<ValidateAccountPage />} />
+            <Route path="/descadastrar/:id" element={<DescadastrarEmailPage />} />
             <Route element={<ClientLayout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/sobre" element={<SobrePage />} />

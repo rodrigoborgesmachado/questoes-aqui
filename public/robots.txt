@@ -6,6 +6,7 @@ Disallow: /criar-conta
 Disallow: /recuperar-senha
 Disallow: /resetpass/
 Disallow: /valida/
+Disallow: /descadastrar/
 Disallow: /praticar
 Disallow: /simulados
 Disallow: /avaliacoes
