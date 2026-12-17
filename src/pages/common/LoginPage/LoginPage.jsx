@@ -74,9 +74,12 @@ const LoginPage = () => {
                         </div>
                         <button type="submit" className="btn btn-primary w-100">Acessar</button>
                     </form>
-                    <div className="d-flex flex-wrap justify-content-between gap-2 mt-4 small">
+                    <div className="border-top text-center mt-4 pt-4">
+                        <p className="text-body-secondary small mb-2">Ainda não tem conta?</p>
+                        <Link to="/criar-conta" className="btn btn-outline-primary w-100">Criar conta grátis</Link>
+                    </div>
+                    <div className="text-center mt-4 small">
                         <Link to="/" className="link-secondary">Voltar ao início</Link>
-                        <Link to="/criar-conta">Criar uma conta</Link>
                     </div>
                 </div>
             </div>
