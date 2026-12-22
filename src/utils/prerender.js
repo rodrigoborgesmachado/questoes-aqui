@@ -36,8 +36,8 @@ export const shortUrlPage = (item, kind) => {
     };
 };
 
-export const renderPage = (template, { title, description, path, jsonLd, body }) => {
-    const fullTitle = `${title} | ${SITE_NAME}`;
+export const renderPage = (template, { title, description, path, jsonLd, body, visible = false }) => {
+    const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
     const url = `${SITE_URL}${path}`;
     const head = [
         `<link rel="canonical" href="${escapeHtml(url)}" data-prerender />`,
@@ -52,7 +52,7 @@ export const renderPage = (template, { title, description, path, jsonLd, body })
         .replace(/<title>([^<]*)<\/title>/, (_, defaultTitle) => `<title data-default="${defaultTitle}">${escapeHtml(fullTitle)}</title>`)
         .replace(/<meta name="description" content="([^"]*)" \/>/, (_, defaultDescription) => `<meta name="description" content="${escapeHtml(description)}" data-default="${defaultDescription}" />`)
         .replace('</head>', `  ${head}\n  </head>`)
-        .replace('<div id="root"></div>', `<div id="root"><div class="visually-hidden">${body}</div></div>`);
+        .replace('<div id="root"></div>', () => (visible ? `<div id="root">${body}</div>` : `<div id="root"><div class="visually-hidden">${body}</div></div>`));
 };
 
 export const tipoPage = (tipo, provas, materias) => ({

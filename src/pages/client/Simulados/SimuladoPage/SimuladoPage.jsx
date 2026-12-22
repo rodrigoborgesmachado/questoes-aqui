@@ -10,10 +10,12 @@ import QuestionView from '../../../../components/client/QuestionView/QuestionVie
 import ConfirmModal from '../../../../components/common/Modals/ConfirmModal/ConfirmModal';
 import { registrarEvento } from '../../../../services/analytics';
 import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
+import { selectUserCode } from '../../../../services/redux/authSlice';
 import PremiumConvite, { PremiumModal } from '../../../../components/client/Assinatura/PremiumConvite';
 import { codigoBloqueio } from '../../../../utils/assinatura';
 import provasEnemApi from '../../../../services/apiServices/provasEnemApi';
 import { corPadrao, coresRegulares, LINGUAS, linguasDisponiveis, montarOrdem, numerarQuestao, temLinguagens } from '../../../../utils/simuladoEnem';
+import { obterAndamento, proximaPagina, removerAndamento, salvarAndamento, salvarTempoAndamento } from '../../../../utils/simuladoAndamento';
 
 const formatTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -22,11 +24,13 @@ const SimuladoPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const startedAt = useRef(0);
-    const [page, setPage] = useState(1);
+    const userCode = useSelector(selectUserCode);
+    const [salvo] = useState(() => obterAndamento(userCode, provaId));
+    const [page, setPage] = useState(() => proximaPagina(salvo));
     const [questao, setQuestao] = useState(null);
     const [total, setTotal] = useState(0);
-    const [respostas, setRespostas] = useState([]);
-    const [elapsed, setElapsed] = useState(0);
+    const [respostas, setRespostas] = useState(salvo?.respostas ?? []);
+    const [elapsed, setElapsed] = useState(salvo?.tempo ?? 0);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isFinishing, setIsFinishing] = useState(false);
     const [bloqueio, setBloqueio] = useState(null);
@@ -41,33 +45,55 @@ const SimuladoPage = () => {
     const linguas = temLinguagens(enem) ? linguasDisponiveis(posicoes) : [];
 
     useEffect(() => {
+        const semEnem = () => {
+            // Sem os cadernos, a ordem das questões seria outra e o progresso salvo não serviria.
+            if (salvo?.escolha) {
+                toast.error('Não foi possível retomar o simulado. Seu progresso continua salvo; tente novamente.');
+                navigate('/', { replace: true });
+                return;
+            }
+            setEnem(null);
+        };
         const fetchEnem = async () => {
+            if (salvo && !salvo.escolha) {
+                setEnem(null);
+                return;
+            }
             try {
                 const [response, cadernos] = await Promise.all([provasEnemApi.getByProva(provaId), provasEnemApi.getCadernos(provaId)]);
                 const lista = cadernos.success ? cadernos.object || [] : [];
                 if (!response.success || !response.object || lista.length === 0) {
-                    setEnem(null);
+                    semEnem();
                     return;
                 }
                 const linguasProva = temLinguagens(response.object) ? linguasDisponiveis(lista) : [];
                 setPosicoes(lista);
-                setEscolha({ lingua: linguasProva.length === 1 ? linguasProva[0] : '', cor: corPadrao(coresRegulares(lista)) });
+                setEscolha(salvo?.escolha ?? { lingua: linguasProva.length === 1 ? linguasProva[0] : '', cor: corPadrao(coresRegulares(lista)) });
+                if (salvo) {
+                    setOrdem(montarOrdem(lista, salvo.escolha.cor, linguasProva.length > 0 ? salvo.escolha.lingua : null));
+                }
                 setEnem(response.object);
             } catch {
-                setEnem(null);
+                semEnem();
             }
         };
         fetchEnem();
-    }, [provaId]);
+    }, [provaId, salvo, navigate]);
 
     useEffect(() => {
         if (!isIniciado) {
             return undefined;
         }
-        startedAt.current = Date.now();
+        startedAt.current = Date.now() - (salvo?.tempo ?? 0) * 1000;
         const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)), 1000);
         return () => clearInterval(timer);
-    }, [isIniciado]);
+    }, [isIniciado, salvo]);
+
+    useEffect(() => {
+        if (isPremium && elapsed > 0 && elapsed % 5 === 0) {
+            salvarTempoAndamento(userCode, provaId, elapsed);
+        }
+    }, [elapsed, isPremium, provaId, userCode]);
 
     const iniciar = () => {
         const lista = montarOrdem(posicoes, escolha.cor, linguas.length > 0 ? escolha.lingua : null);
@@ -100,6 +126,7 @@ const SimuladoPage = () => {
                 setIsFinishing(false);
                 return;
             }
+            removerAndamento(userCode, provaId);
             simuladoApi.sendReportEmail(response.object.codigo).catch(() => {});
             registrarEvento('finalizar_simulado', { prova: questao?.prova?.nomeProva || provaId, percentual_acerto: Math.round((lista.filter((item) => item.certa === '1').length / lista.length) * 100) });
             toast.success('Simulado finalizado!');
@@ -152,13 +179,20 @@ const SimuladoPage = () => {
                 toast.error('Erro ao registrar a resposta.');
                 return;
             }
-            const lista = [...respostas, {
+            const lista = [...respostas.filter((item) => item.codigoQuestao !== questao.Id), {
                 codigoProva: questao.codigoProva,
                 codigoQuestao: questao.Id,
                 certa: response.object?.certa,
                 numeroQuestao: `${questao.numeroQuestaoProva ?? questao.numeroQuestao}`,
             }];
             setRespostas(lista);
+            salvarAndamento(userCode, provaId, {
+                nomeProva: questao.prova?.nomeProva || 'Simulado',
+                total,
+                tempo: Math.floor((Date.now() - startedAt.current) / 1000),
+                escolha: enem ? escolha : null,
+                respostas: lista,
+            });
             if (page >= total) {
                 await finish(lista);
             } else {

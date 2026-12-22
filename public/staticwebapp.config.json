@@ -7,7 +7,7 @@
     { "route": "/calculadoraEnem", "redirect": "/sisu/calculadora-enem", "statusCode": 301 }
   ],
   "navigationFallback": {
-    "rewrite": "/index.html",
+    "rewrite": "/spa.html",
     "exclude": ["/assets/*", "/*.{css,js,map,png,jpg,jpeg,gif,svg,ico,webp,woff,woff2,txt,xml}"]
   },
   "globalHeaders": {
