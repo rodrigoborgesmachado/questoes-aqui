@@ -1,4 +1,5 @@
 import { ehApp } from '../../../services/plataforma.js';
+import { outrosExames } from '../../../utils/outrosExames.js';
 
 export const MAIS_PATHS = ['/mais', '/materias', '/sobre', '/privacidade', '/termos', '/contato', '/ranking', '/planos', '/enem/como-a-nota-e-calculada'];
 
@@ -20,7 +21,7 @@ export const getMaisGroups = (isAuthenticated) => [
     },
     {
         title: 'Provas por tipo',
-        links: ['ENEM', 'IFTM', 'UFU'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, icon: 'bi-journal-bookmark' })),
+        links: [...['ENEM', 'IFTM', 'UFU'].map((tipo) => ({ path: `/provas?tipos=${tipo}`, label: tipo, icon: 'bi-journal-bookmark' })), ...outrosExames],
     },
     {
         title: 'Sisu',
