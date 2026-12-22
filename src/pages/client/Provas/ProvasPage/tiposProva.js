@@ -9,6 +9,7 @@ const tiposProva = [
     { descricao: 'Poscomp', icone: 'bi-cpu', resumo: 'Exame para pós-graduação em Computação.' },
     { descricao: 'OAB', icone: 'bi-briefcase-fill', resumo: 'Exame de Ordem Unificado da OAB.' },
     { descricao: 'CPA', icone: 'bi-graph-up-arrow', resumo: 'Certificação Profissional Anbima do mercado financeiro.' },
+    { descricao: 'CFC', icone: 'bi-clipboard-data', resumo: 'Exame de Suficiência do Conselho Federal de Contabilidade.' },
     { descricao: 'Detran', icone: 'bi-car-front', resumo: 'Provas teóricas de trânsito.' },
     { descricao: 'Ensino Fundamental', icone: 'bi-backpack', resumo: 'Questões do Ensino Fundamental.' },
     { descricao: 'Ensino Médio', icone: 'bi-book', resumo: 'Questões do Ensino Médio.' },
