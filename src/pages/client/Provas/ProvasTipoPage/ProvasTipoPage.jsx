@@ -7,13 +7,16 @@ import provaApi from '../../../../services/apiServices/provaApi';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
+import conteudoExames from '../../../../data/exames';
 import { provaPath } from '../../../../utils/slug';
 import { tipoDescription, tipoTitle } from '../../../../utils/seo';
+import ConteudoExame, { DestaquesExame } from './ConteudoExame';
 
 const QUANTITY = 20;
 
 const ProvasTipoPage = ({ tipo }) => {
     const dispatch = useDispatch();
+    const conteudo = conteudoExames[tipo.descricao];
     const [items, setItems] = useState([]);
     const [materias, setMaterias] = useState([]);
     const [page, setPage] = useState(1);
@@ -68,6 +71,8 @@ const ProvasTipoPage = ({ tipo }) => {
                 <Link to={`/provas?tipos=${encodeURIComponent(tipo.descricao)}`} className="btn btn-outline-secondary">Filtrar por banca</Link>
             </div>
 
+            {conteudo && <DestaquesExame destaques={conteudo.destaques} />}
+
             {materias.length > 0 && (
                 <div className="mb-4">
                     <h2 className="h6 mb-2">Questões por disciplina</h2>
@@ -95,6 +100,8 @@ const ProvasTipoPage = ({ tipo }) => {
                     <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
                 </div>
             )}
+
+            {conteudo && <ConteudoExame conteudo={conteudo} />}
         </>
     );
 };

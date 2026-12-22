@@ -1,3 +1,6 @@
+import conteudoExames from '../data/exames/index.js';
+import { proximasEdicoes } from './exames.js';
+import { formatarDataProcesso } from './vestibularUfu.js';
 import { provaPath, questaoPath, tipoPath } from './slug.js';
 import { SITE_URL } from './sitemap.js';
 import { temaPath } from './materias.js';
@@ -55,6 +58,28 @@ export const renderPage = (template, { title, description, path, jsonLd, body, v
         .replace('<div id="root"></div>', () => (visible ? `<div id="root">${body}</div>` : `<div id="root"><div class="visually-hidden">${body}</div></div>`));
 };
 
+const datasTexto = (edicao) => edicao.datas.map((data) => `${data.label}: ${formatarDataProcesso(data)}`).join(' · ');
+
+const topicos = (itens) => itens.map(([titulo, texto]) => `<h3>${escapeHtml(titulo)}</h3><p>${escapeHtml(texto)}</p>`).join('');
+
+const conteudoExame = (conteudo) => {
+    if (!conteudo) {
+        return '';
+    }
+    const proximas = proximasEdicoes(conteudo.calendario);
+    return [
+        ...(proximas.length ? ['<h2>Próximas datas</h2>', list(proximas.map((edicao) => escapeHtml(`${edicao.titulo} (${edicao.situacao}) – ${datasTexto(edicao)}`))), `<p>${escapeHtml(conteudo.avisoCalendario)}</p>`] : []),
+        '<h2>Como funciona o exame</h2>',
+        list(conteudo.destaques.map(([nome, valor]) => escapeHtml(`${nome}: ${valor}`))),
+        topicos(conteudo.comoFunciona),
+        '<h2>Editais, cadernos e gabaritos oficiais</h2>',
+        conteudo.avisoEdicoes ? `<p>${escapeHtml(conteudo.avisoEdicoes)}</p>` : '',
+        list(conteudo.edicoes.map((edicao) => `${escapeHtml(`${edicao.titulo} – ${datasTexto(edicao)}`)} ${edicao.links.map((item) => link(item.url, item.label)).join(' ')}`)),
+        '<h2>Dúvidas comuns</h2>',
+        topicos(conteudo.duvidas),
+    ].join('');
+};
+
 export const tipoPage = (tipo, provas, materias) => ({
     title: tipoTitle(tipo),
     description: tipoDescription(tipo),
@@ -66,6 +91,7 @@ export const tipoPage = (tipo, provas, materias) => ({
         list(provas.map((prova) => link(provaPath(prova), prova.nomeProva))),
         '<h2>Disciplinas</h2>',
         list(materias.map((materia) => link(`/questoes?${new URLSearchParams({ tipos: tipo.descricao, materias: materia })}`, materia))),
+        conteudoExame(conteudoExames[tipo.descricao]),
     ].join(''),
 });
 
