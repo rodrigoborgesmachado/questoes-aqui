@@ -33,7 +33,7 @@ const enemMenuItem = {
 };
 const outrosExamesMenuItem = { path: '/outros-exames', label: 'Outros exames', children: outrosExames };
 const provasMenuItem = {
-    path: '/provas', label: 'Provas e questões', children: [
+    path: '/provas', label: 'Provas', children: [
         { path: '/provas', label: 'Todas as provas', icon: 'bi-journal-text' },
         { path: '/questoes', label: 'Buscar questões', icon: 'bi-list-check' },
     ],
@@ -215,10 +215,10 @@ const ClientHeader = () => {
                         </button>
                         {isAuthenticated ? (
                             <div className="dropdown">
-                                <button type="button" className="btn btn-outline-secondary d-flex align-items-center gap-2" onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} aria-expanded={isUserMenuOpen}>
+                                <button type="button" className="btn btn-outline-secondary d-flex align-items-center gap-2" onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} aria-expanded={isUserMenuOpen} aria-label={`Menu de ${userName}`} title={userName}>
                                     {userFoto ? <img src={userFoto} alt="" className="rounded-circle" width="24" height="24" style={{ objectFit: 'cover' }} /> : <i className="bi bi-person-circle" aria-hidden="true"></i>}
-                                    <span className="d-none d-sm-inline text-truncate" style={{ maxWidth: '140px' }}>{userName}</span>
-                                    {isPremium && <span className="badge bg-warning text-dark"><i className="bi bi-gem me-1" aria-hidden="true"></i>Premium</span>}
+                                    <span className="d-none d-sm-inline d-lg-none d-xl-inline text-truncate" style={{ maxWidth: '140px' }}>{userName}</span>
+                                    {isPremium && <span className="badge bg-warning text-dark"><i className="bi bi-gem" aria-hidden="true"></i><span className="ms-1 d-lg-none d-xl-inline">Premium</span></span>}
                                     <i className="bi bi-chevron-down small" aria-hidden="true"></i>
                                 </button>
                                 {isUserMenuOpen && (
