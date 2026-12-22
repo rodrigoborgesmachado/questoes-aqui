@@ -2,11 +2,20 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Seo from '../../../components/common/Seo/Seo';
 import CompararCurso from './CompararCurso';
+import DuvidasSisu from './DuvidasSisu';
 import ListaCursosSisu from './ListaCursosSisu';
+import { SISU } from './calendarioSisu';
 import { AREAS_SISU, montarNotasSisu, montarPerfil, PERFIL_INICIAL } from './comparacaoSisu';
 import './Sisu.css';
 
 const ABAS = [['curso', 'Quero este curso'], ['lista', 'Onde minha nota alcança']];
+
+const duvidas = [
+    { title: 'Com qual nota de corte a minha nota é comparada?', text: 'Com a da chamada regular da última edição do Sisu disponível no site. O ano aparece no resultado. O corte da próxima edição só é conhecido durante o processo e pode ser maior ou menor.' },
+    { title: 'Por que a minha nota muda de um curso para outro?', text: 'Porque cada instituição define os pesos das áreas e da redação em cada curso. Se o curso dá mais peso a Matemática, por exemplo, quem foi bem nela fica com uma nota maior ali do que em outro curso.' },
+    { title: 'Minha nota ficou abaixo do corte. E agora?', text: 'Compare outros cursos, turnos e instituições, e veja se você pode concorrer por alguma cota. Durante as inscrições, dá para trocar as opções até o fim do prazo. Quem não for selecionado ainda pode participar da lista de espera.' },
+    { title: 'Ficar acima do corte garante a vaga?', text: 'Não. O corte usado aqui é de uma edição que já passou. O resultado depende das vagas e das notas de quem se inscrever, e alguns cursos também exigem nota mínima em cada área.' },
+];
 
 export default function CompararSisuPage() {
     const recebidas = useLocation().state?.notas;
@@ -42,7 +51,7 @@ export default function CompararSisuPage() {
 
     return (
         <div className="sisu-page">
-            <Seo title="Compare sua nota com o corte do Sisu" description="Veja a sua nota do Enem com os pesos de cada curso e compare com a nota de corte do Sisu na ampla concorrência e nas cotas." />
+            <Seo title={`Sisu ${SISU.ano}: compare sua nota do Enem com o corte`} description="Escolha um curso e compare sem login a sua nota do Enem, já com os pesos, com o corte da última edição do Sisu na ampla concorrência e nas cotas." />
             <header className="d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div className="sisu-page-heading">
                     <p className="small text-app-primary fw-semibold mb-2"><i className="bi bi-bullseye me-2" aria-hidden="true"></i>Sisu · Planeje sua preparação</p>
@@ -95,6 +104,8 @@ export default function CompararSisuPage() {
             {aba === 'curso' ? <CompararCurso versao={versao} montarConsulta={montarConsulta} /> : <ListaCursosSisu versao={versao} montarConsulta={montarConsulta} />}
 
             <p className="small text-body-secondary mb-0"><i className="bi bi-info-circle me-2" aria-hidden="true"></i>O corte é o da chamada regular e muda a cada edição: ficar acima dele não garante a vaga. A nota de um simulado é uma estimativa. Cotas e bônus próprios de cada instituição não entram nesta comparação. Confira o edital e os dados oficiais no site do Sisu.</p>
+
+            <DuvidasSisu pagina="/sisu/comparar" duvidas={duvidas} />
         </div>
     );
 }

@@ -5,8 +5,17 @@ import { registrarEvento } from '../../../services/analytics';
 import sisuApi from '../../../services/apiServices/sisuApi';
 import useSisuList from './useSisuList';
 import SisuSelect from './SisuSelect';
+import DuvidasSisu from './DuvidasSisu';
+import { SISU } from './calendarioSisu';
 import { formatCutoff, groupCutoffs } from './sisuUtils';
 import './Sisu.css';
+
+const duvidas = [
+    { title: 'Como a nota de corte do Sisu funciona?', text: 'É a nota do último classificado em cada curso, turno e modalidade de concorrência. Ela não é definida antes: depende das vagas e das notas de quem se inscreveu. Por isso, muda de uma edição para outra.' },
+    { title: `Estas notas de corte são do Sisu ${SISU.ano}?`, text: 'São de edições anteriores, e o ano aparece em cada coluna da tabela. Use como referência para planejar, porque o corte da próxima edição pode ser maior ou menor.' },
+    { title: 'Posso comparar o corte com a minha média simples do Enem?', text: 'Só se o curso usar o mesmo peso em todas as áreas. Muitos cursos dão pesos diferentes, e o corte é calculado com eles. Faça a sua média com os pesos do curso antes de comparar.' },
+    { title: 'E se a minha nota ficar abaixo do corte?', text: 'Veja o corte do mesmo curso em outros campus, turnos e instituições. Durante as inscrições, você pode trocar as suas opções até o fim do prazo. Quem não for selecionado na chamada regular ainda pode participar da lista de espera.' },
+];
 
 const NotasCortePage = () => {
     const [institution, setInstitution] = useState('');
@@ -38,7 +47,7 @@ const NotasCortePage = () => {
 
     return (
         <div className="sisu-page">
-            <Seo title="Notas de corte do Sisu" description="Consulte o histórico de notas de corte do Sisu por instituição, curso e modalidade de concorrência, sem precisar entrar na conta." />
+            <Seo title="Nota de corte do Sisu por curso e faculdade" description="Consulte sem login as notas de corte de edições anteriores do Sisu. Escolha a faculdade e o curso e veja o corte por ano, campus, turno e modalidade." />
             <header className="d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div className="sisu-page-heading">
                     <p className="small text-app-primary fw-semibold mb-2"><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>Sisu · Planeje sua preparação</p>
@@ -101,6 +110,8 @@ const NotasCortePage = () => {
                     <p className="small text-body-secondary px-4 py-3 mb-0">“—” indica que não há nota registrada no ano. Modalidades com nomes diferentes entre os anos foram agrupadas; use “Ver descrição” para conferir o texto oficial. Campus, turnos e edições diferentes aparecem em tabelas separadas.</p>
                 </section>
             ))}
+
+            <DuvidasSisu pagina="/sisu/notas-de-corte" duvidas={duvidas} />
         </div>
     );
 };

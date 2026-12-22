@@ -5,8 +5,17 @@ import { registrarEvento } from '../../../services/analytics';
 import sisuApi from '../../../services/apiServices/sisuApi';
 import useSisuList from './useSisuList';
 import SisuSelect from './SisuSelect';
+import DuvidasSisu from './DuvidasSisu';
+import { SISU } from './calendarioSisu';
 import { calculateWeightedAverage, enemAreas, formatScore, parseDecimal } from './sisuUtils';
 import './Sisu.css';
+
+const duvidas = [
+    { title: 'Como os pesos mudam a média?', text: 'Quanto maior o peso, mais aquela nota conta. Com 800 na redação e 600 nas quatro áreas, a média é 640,00 se todos os pesos forem iguais. Se a redação tiver peso 3 e as áreas peso 1, a média sobe para 685,71.' },
+    { title: 'Onde encontro os pesos do meu curso?', text: 'No termo de adesão da instituição ao Sisu, que traz os pesos e as notas mínimas de cada curso. Eles podem mudar de uma edição para outra, então confira o documento da edição em que você vai se inscrever.' },
+    { title: 'Como sei se a minha média é suficiente?', text: 'Compare com a nota de corte do curso em edições anteriores, na mesma modalidade de concorrência. O corte depende das vagas e das notas dos inscritos, então serve como referência e não garante a vaga.' },
+    { title: 'E se a média ficar abaixo do corte?', text: 'Teste os pesos de outros cursos, porque a mesma nota do Enem pode render médias diferentes. Durante as inscrições, você pode trocar as suas opções até o fim do prazo e, depois do resultado, participar da lista de espera.' },
+];
 
 const CalculadoraEnemPage = () => {
     const [mode, setMode] = useState('manual');
@@ -48,7 +57,7 @@ const CalculadoraEnemPage = () => {
 
     return (
         <div className="sisu-page">
-            <Seo title="Calculadora de média para o Sisu" description="Calcule sua média ponderada do ENEM informando as notas e os pesos de cada área do curso que você quer no Sisu." />
+            <Seo title={`Calculadora Sisu ${SISU.ano}: média do Enem com pesos`} description="Calcule sem login a sua média do Enem para o Sisu. Informe as cinco notas e os pesos de cada área do curso e veja o resultado na hora." />
             <header className="d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div className="sisu-page-heading">
                     <p className="small text-app-primary fw-semibold mb-2"><i className="bi bi-calculator me-2" aria-hidden="true"></i>Sisu · Planeje sua preparação</p>
@@ -122,6 +131,8 @@ const CalculadoraEnemPage = () => {
                     </aside>
                 </div>
             </div>
+
+            <DuvidasSisu pagina="/sisu/calculadora-enem" duvidas={duvidas} />
         </div>
     );
 };
