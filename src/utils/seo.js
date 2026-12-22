@@ -1,4 +1,5 @@
 import tiposProva from '../pages/client/Provas/ProvasPage/tiposProva.js';
+import conteudoExames from '../data/exames/index.js';
 import { provaPath, questaoPath, tipoPath } from './slug.js';
 import { SITE_URL } from './sitemap.js';
 
@@ -29,9 +30,9 @@ export const questaoDescription = (questao) => truncate(
 
 export const provaDescription = (prova) => `Questões da prova ${[prova?.nomeProva, prova?.banca, prova?.dataAplicacao].filter(Boolean).join(' · ') || 'selecionada'}. Resolva em sequência ou faça o simulado no Questões Aqui.`;
 
-export const tipoTitle = (tipo) => `Provas ${tipo.descricao}`;
+export const tipoTitle = (tipo) => conteudoExames[tipo.descricao]?.titulo || `Provas ${tipo.descricao}`;
 
-export const tipoDescription = (tipo) => `${tipo.resumo} Provas anteriores de ${tipo.descricao} com questões por disciplina para resolver online ou fazer simulado.`;
+export const tipoDescription = (tipo) => conteudoExames[tipo.descricao]?.descricao || `${tipo.resumo} Provas anteriores de ${tipo.descricao} com questões por disciplina para resolver online ou fazer simulado.`;
 
 const breadcrumbJsonLd = (items) => ({
     '@context': 'https://schema.org',
