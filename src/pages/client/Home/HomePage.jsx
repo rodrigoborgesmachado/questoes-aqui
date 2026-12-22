@@ -5,6 +5,7 @@ import PremiumHomeCard from '../../../components/client/Assinatura/PremiumHomeCa
 import PremiumSelo from '../../../components/client/Assinatura/PremiumSelo';
 import { RedacaoResumos } from '../../../components/client/Redacao/RedacaoResumo';
 import SimularEnemCard from '../../../components/client/SimularEnemCard/SimularEnemCard';
+import SimuladosAndamento from '../../../components/client/SimuladosAndamento/SimuladosAndamento';
 import StatCard from '../../../components/client/StatCard/StatCard';
 import { selectUserCode, selectUserName } from '../../../services/redux/authSlice';
 import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
@@ -300,6 +301,7 @@ const HomeContent = ({ isAuthenticated, userName }) => {
     return (
         <div className="home-page">
             <HomeHero isAuthenticated={isAuthenticated} userName={userName} />
+            {isAuthenticated && <SimuladosAndamento />}
             {isAuthenticated && <PremiumHomeCard />}
             {isAuthenticated && <SimularEnemCard />}
             {isAuthenticated && <RedacaoResumos />}
