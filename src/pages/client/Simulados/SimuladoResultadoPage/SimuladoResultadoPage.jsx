@@ -9,6 +9,7 @@ import notaEnemApi from '../../../../services/apiServices/notaEnemApi';
 import ResultadoResumo, { ShareResultadoButton } from '../../../../components/client/ResultadoResumo/ResultadoResumo';
 import SimuladoLink from '../../../../components/client/SimuladoLink/SimuladoLink';
 import NotaEnemCard from '../../../../components/client/NotaEnem/NotaEnemCard';
+import DesempenhoSimulado from '../../../../components/client/DesempenhoSimulado/DesempenhoSimulado';
 import { downloadFromLink, putDateOnPattern } from '../../../../utils/functions';
 import { getPercentual, getSimuladoAnterior, parseRespostas } from '../../../../utils/simuladoResultado';
 
@@ -104,6 +105,7 @@ const SimuladoResultadoPage = () => {
                 </button>
             </ResultadoResumo>
             {notaEnem && <NotaEnemCard nota={notaEnem} />}
+            <DesempenhoSimulado respostas={respostas} />
         </div>
     );
 };

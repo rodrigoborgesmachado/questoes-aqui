@@ -16,6 +16,7 @@ import { codigoBloqueio } from '../../../../utils/assinatura';
 import provasEnemApi from '../../../../services/apiServices/provasEnemApi';
 import { corPadrao, coresRegulares, LINGUAS, linguasDisponiveis, montarOrdem, numerarQuestao, temLinguagens } from '../../../../utils/simuladoEnem';
 import { obterAndamento, proximaPagina, removerAndamento, salvarAndamento, salvarTempoAndamento } from '../../../../utils/simuladoAndamento';
+import { montarResposta } from '../../../../utils/simuladoResultado';
 
 const formatTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -24,6 +25,7 @@ const SimuladoPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const startedAt = useRef(0);
+    const questaoStartedAt = useRef(0);
     const userCode = useSelector(selectUserCode);
     const [salvo] = useState(() => obterAndamento(userCode, provaId));
     const [page, setPage] = useState(() => proximaPagina(salvo));
@@ -154,6 +156,7 @@ const SimuladoPage = () => {
                 const response = await questoesApi.getPaginated(item ? { page: 1, quantity: 1, anexos: true, id: item.codigoQuestao } : { page, quantity: 1, anexos: true, codigoProva: provaId });
                 if (response.success && response.object?.length > 0) {
                     setQuestao(item ? numerarQuestao(response.object[0], item.posicao) : response.object[0]);
+                    questaoStartedAt.current = Date.now();
                     setTotal(ordem ? ordem.length : response.total || 0);
                     if (page === 1) {
                         registrarEvento('iniciar_simulado', { prova: response.object[0].prova?.nomeProva || provaId });
@@ -172,6 +175,7 @@ const SimuladoPage = () => {
     }, [page, provaId, isFinishing, isPremium, isIniciado, ordem, dispatch, navigate]);
 
     const handleSelect = async (resposta) => {
+        const tempo = Math.round((Date.now() - questaoStartedAt.current) / 1000);
         dispatch(setLoading(true));
         try {
             const response = await respostasQuestoesApi.validaResposta(resposta.codigo);
@@ -179,12 +183,9 @@ const SimuladoPage = () => {
                 toast.error('Erro ao registrar a resposta.');
                 return;
             }
-            const lista = [...respostas.filter((item) => item.codigoQuestao !== questao.Id), {
-                codigoProva: questao.codigoProva,
-                codigoQuestao: questao.Id,
-                certa: response.object?.certa,
-                numeroQuestao: `${questao.numeroQuestaoProva ?? questao.numeroQuestao}`,
-            }];
+            const certa = response.object?.certa;
+            const correta = certa === '1' ? resposta : (await respostasQuestoesApi.getRespostaCorreta(questao.Id).catch(() => null))?.object;
+            const lista = [...respostas.filter((item) => item.codigoQuestao !== questao.Id), montarResposta({ questao, codigoMarcada: resposta.codigo, codigoCorreta: correta?.codigo, certa, tempo })];
             setRespostas(lista);
             salvarAndamento(userCode, provaId, {
                 nomeProva: questao.prova?.nomeProva || 'Simulado',

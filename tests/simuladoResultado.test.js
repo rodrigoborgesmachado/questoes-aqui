@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDuration, getItensSessao, getMensagem, getPercentual, getResumoResultado, getShareText, getSimuladoAnterior, parseRespostas, registrarResposta, registrarVisita } from '../src/utils/simuladoResultado.js';
+import { formatDuration, getAcertosPorMateria, getErrosRevisao, getItensSessao, getMensagem, getPercentual, getPontosFracos, getPraticarUrl, getResumoResultado, getShareText, getSimuladoAnterior, montarResposta, parseRespostas, registrarResposta, registrarVisita } from '../src/utils/simuladoResultado.js';
 
 test('answers are parsed from the saved json and invalid values become empty', () => {
     assert.deepEqual(parseRespostas('[{"certa":"1"}]'), [{ certa: '1' }]);
@@ -69,4 +69,52 @@ test('answering the same question again does not duplicate the counts', () => {
     const resumo = getResumoResultado(getItensSessao(sessao));
     assert.equal(resumo.respondidas, 1);
     assert.equal(resumo.acertos, 1);
+});
+
+test('saved answer carries the subject, the options and the time', () => {
+    const questao = { Id: 10, codigoProva: 1, numeroQuestao: 5, numeroQuestaoProva: 95, materia: 'Matemática', assunto: 'Funções', respostasQuestoes: [{ codigo: 101 }, { codigo: 102 }, { codigo: 103 }] };
+    assert.deepEqual(montarResposta({ questao, codigoMarcada: 103, codigoCorreta: 101, certa: '0', tempo: 42 }), {
+        codigoProva: 1, codigoQuestao: 10, certa: '0', numeroQuestao: '95', materia: 'Matemática', assunto: 'Funções', alternativaMarcada: 'C', alternativaCorreta: 'A', tempo: 42,
+    });
+    assert.equal(montarResposta({ questao, codigoMarcada: 103, certa: '0', tempo: 42 }).alternativaCorreta, null);
+});
+
+test('performance groups the answers by subject and ranks the weak points', () => {
+    const respostas = [
+        { materia: 'Matemática', assunto: 'Funções', certa: '0' },
+        { materia: 'Matemática', assunto: 'Funções', certa: '0' },
+        { materia: 'Matemática', assunto: 'Geometria', certa: '1' },
+        { materia: 'Física', assunto: 'Óptica', certa: '1' },
+        { materia: 'Física', assunto: 'Óptica', certa: '0' },
+        { materia: 'História', assunto: null, certa: '0' },
+    ];
+    assert.deepEqual(getAcertosPorMateria(respostas), [
+        { label: 'Matemática', primary: 1, secondary: 2 },
+        { label: 'Física', primary: 1, secondary: 1 },
+        { label: 'História', primary: 0, secondary: 1 },
+    ]);
+    assert.deepEqual(getPontosFracos(respostas), [
+        { materia: 'Matemática', assunto: 'Funções', erros: 2, total: 2 },
+        { materia: 'História', assunto: null, erros: 1, total: 1 },
+        { materia: 'Física', assunto: 'Óptica', erros: 1, total: 2 },
+    ]);
+    assert.equal(getPontosFracos(respostas, 1).length, 1);
+});
+
+test('practice link filters by the subject and the topic', () => {
+    const params = new URLSearchParams(getPraticarUrl({ materia: 'Física', assunto: 'Som & luz' }).split('?')[1]);
+    assert.deepEqual(Object.fromEntries(params), { materias: 'Física', assuntos: 'Som & luz', randon: 'true' });
+    assert.equal(getPraticarUrl({ materia: 'Arte', assunto: null }), '/praticar?materias=Arte&randon=true');
+});
+
+test('old simulados without the new fields have no performance blocks', () => {
+    const antigas = [{ codigoQuestao: 1, certa: '0', numeroQuestao: '1' }, { codigoQuestao: 2, certa: '1', numeroQuestao: '2' }];
+    assert.deepEqual(getAcertosPorMateria(antigas), []);
+    assert.deepEqual(getPontosFracos(antigas), []);
+    assert.deepEqual(getErrosRevisao(antigas), []);
+});
+
+test('review lists only the wrong answers', () => {
+    const respostas = [{ codigoQuestao: 1, certa: '0', alternativaMarcada: 'C' }, { codigoQuestao: 2, certa: '1', alternativaMarcada: 'A' }];
+    assert.deepEqual(getErrosRevisao(respostas).map((item) => item.codigoQuestao), [1]);
 });
