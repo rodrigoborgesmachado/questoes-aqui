@@ -8,6 +8,7 @@ import { selectIsPremium } from '../../../services/redux/assinaturaSlice';
 import { applyColor, applyTheme, corLiberada, getStoredColor, getStoredTheme, themeColors } from '../../../utils/themeMode';
 import { ABAS_IFTM } from '../../../utils/processoSeletivoIftm';
 import { ABAS_UFU } from '../../../utils/vestibularUfu';
+import { outrosExames } from '../../../utils/outrosExames';
 import BrandLogo from '../../common/BrandLogo/BrandLogo';
 import { PremiumModal } from '../Assinatura/PremiumConvite';
 import useOferecePremium from '../Assinatura/useOferecePremium';
@@ -30,13 +31,20 @@ const enemMenuItem = {
         { path: '/redacao/enem', label: 'Treinar redação Enem', icon: 'bi-pen' },
     ],
 };
+const outrosExamesMenuItem = { path: '/outros-exames', label: 'Outros exames', children: outrosExames };
+const provasMenuItem = {
+    path: '/provas', label: 'Provas e questões', children: [
+        { path: '/provas', label: 'Todas as provas', icon: 'bi-journal-text' },
+        { path: '/questoes', label: 'Buscar questões', icon: 'bi-list-check' },
+    ],
+};
 
 const menuItems = [
     { path: '/', label: 'Início', end: true },
     ...tipoMenuItems,
     enemMenuItem,
-    { path: '/provas', label: 'Provas' },
-    { path: '/questoes', label: 'Questões' },
+    outrosExamesMenuItem,
+    provasMenuItem,
     { path: '/materias', label: 'Estude' },
 ];
 
@@ -54,7 +62,8 @@ const ClientHeader = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const activeTipo = location.pathname === '/provas' ? [...tipoMenuItems, enemProvasItem].find((item) => item.tipo === new URLSearchParams(location.search).get('tipos'))?.tipo : undefined;
-    const isProvasActive = (location.pathname === '/provas' || location.pathname.startsWith('/provas/')) && !activeTipo;
+    const isOutrosExamesActive = outrosExames.some((item) => item.path === location.pathname);
+    const isProvasActive = (/^\/(provas|questoes)(\/|$)/.test(location.pathname) || location.pathname === '/praticar') && !activeTipo && !isOutrosExamesActive;
     const activeAba = new URLSearchParams(location.search).get('aba') || 'provas';
     const isEnemActive = activeTipo === 'ENEM' || location.pathname.startsWith('/sisu/') || location.pathname.startsWith('/redacao/enem') || location.pathname.startsWith('/enem/');
     const userName = useSelector(selectUserName);
@@ -265,16 +274,16 @@ const ClientHeader = () => {
                             {menuItems.map((item) => {
                                 if (item.children) {
                                     const isOpen = openNavMenu === item.path;
-                                    const isActive = item === enemMenuItem ? isEnemActive : item.tipo === activeTipo || (item.tipo === 'UFU' && location.pathname.startsWith('/redacao/ufu'));
-                                    const menuId = `client-${item.label.toLowerCase()}-links`;
+                                    const isActive = item === enemMenuItem ? isEnemActive : item === outrosExamesMenuItem ? isOutrosExamesActive : item === provasMenuItem ? isProvasActive : item.tipo === activeTipo || (item.tipo === 'UFU' && location.pathname.startsWith('/redacao/ufu'));
+                                    const menuId = `client-${item.label.toLowerCase().replaceAll(' ', '-')}-links`;
                                     return (
                                         <li key={item.path} className="nav-item dropdown" ref={isOpen ? navMenuRef : undefined}>
                                             <button type="button" className={`nav-link dropdown-toggle${isActive ? ' active' : ''}`} aria-expanded={isOpen} aria-controls={menuId} onClick={(event) => { event.stopPropagation(); setOpenNavMenu(isOpen ? null : item.path); setIsUserMenuOpen(false); }}>{item.label}</button>
                                             {isOpen && (
                                                 <ul id={menuId} className="dropdown-menu show shadow">
-                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : location.pathname === child.path || (child.path === '/enem/simular' && location.pathname.startsWith('/enem/simular/')) || (child.path === '/redacao/ufu' && location.pathname.startsWith('/redacao/ufu/')); return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
-                                                    <li><hr className="dropdown-divider" /></li>
-                                                    <li><a href={item.aprova.href} target="_blank" rel="noopener noreferrer" className="dropdown-item"><i className="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>{item.aprova.label}</a></li>
+                                                    {item.children.map((child) => { const isChildActive = child.tipo ? child.tipo === activeTipo && (child.aba || 'provas') === activeAba : (location.pathname === child.path && !activeTipo) || (child.path === '/enem/simular' && location.pathname.startsWith('/enem/simular/')) || (child.path === '/redacao/ufu' && location.pathname.startsWith('/redacao/ufu/')); return <li key={child.path}><Link to={child.path} className={`dropdown-item${isChildActive ? ' active' : ''}`} aria-current={isChildActive ? 'page' : undefined}><i className={`bi ${child.icon} me-2`} aria-hidden="true"></i>{child.label}</Link></li>; })}
+                                                    {item.aprova && <li><hr className="dropdown-divider" /></li>}
+                                                    {item.aprova && <li><a href={item.aprova.href} target="_blank" rel="noopener noreferrer" className="dropdown-item"><i className="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>{item.aprova.label}</a></li>}
                                                 </ul>
                                             )}
                                         </li>
@@ -282,11 +291,7 @@ const ClientHeader = () => {
                                 }
                                 return (
                                     <li key={item.path} className="nav-item">
-                                        {item.path === '/provas' ? (
-                                            <Link to={item.path} className={`nav-link${isProvasActive ? ' active' : ''}`} aria-current={isProvasActive ? 'page' : undefined}>{item.label}</Link>
-                                        ) : (
-                                            <NavLink to={item.path} end={item.end} className="nav-link">{item.label}</NavLink>
-                                        )}
+                                        <NavLink to={item.path} end={item.end} className="nav-link">{item.label}</NavLink>
                                     </li>
                                 );
                             })}
