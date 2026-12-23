@@ -15,6 +15,7 @@ export const menuGroups = [
             { path: 'respostas-avaliacoes', label: 'Respostas das Avaliações', icon: 'bi-ui-checks' },
             { path: 'notas-de-corte', label: 'Notas de corte do Sisu', icon: 'bi-graph-up' },
             { path: 'usuarios', label: 'Usuários', icon: 'bi-person' },
+            { path: 'assinantes', label: 'Assinantes', icon: 'bi-star' },
             { path: 'campanha-cupom', label: 'Campanha de cupom', icon: 'bi-ticket-perforated' },
             { path: 'historico-usuarios', label: 'Histórico de usuários', icon: 'bi-person-lines-fill' },
             { path: 'historico-respostas', label: 'Histórico de respostas', icon: 'bi-clock-history' },

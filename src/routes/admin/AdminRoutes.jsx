@@ -37,6 +37,7 @@ import TemasListPage from '../../components/admin/Temas/TemasListPage';
 import TemaForm from '../../components/admin/Temas/TemaForm';
 import MaterialTemaForm from '../../components/admin/Temas/MaterialTemaForm';
 import CampanhaCupomPage from '../../components/admin/CampanhaCupom/CampanhaCupomPage';
+import AssinantesPage from '../../components/admin/Assinantes/AssinantesPage';
 
 const RedacoesPage = lazy(() => import('../../pages/Admin/Redacoes/RedacoesPage'));
 const RedacaoDetalhePage = lazy(() => import('../../pages/Admin/Redacoes/RedacoesPage').then((m) => ({ default: m.RedacaoDetalhePage })));
@@ -67,6 +68,7 @@ const AdminRoutes = () => (
       <Route path="/notas-de-corte/:id/editar" element={<NotascortesisuForm />} />
       <Route path="/notas-de-corte/:id" element={<NotascortesisuPage />} />
       <Route path="/usuarios" element={<UsuariosListPage />} />
+      <Route path="/assinantes" element={<AssinantesPage />} />
       <Route path="/campanha-cupom" element={<CampanhaCupomPage />} />
       <Route path="/logs" element={<LogsListPage />} />
       <Route path="/emails" element={<EmailsListPage />} />

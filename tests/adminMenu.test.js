@@ -22,6 +22,10 @@ test('coupon campaign is listed in the Questões Aqui group', () => {
     assert.equal(findActiveGroupKey('/campanha-cupom'), 'questoes-aqui');
 });
 
+test('subscribers are listed in the Questões Aqui group', () => {
+    assert.equal(findActiveGroupKey('/assinantes'), 'questoes-aqui');
+});
+
 test('dashboard is active only on the root path', () => {
     const dashboard = { path: '' };
     assert.equal(isItemActive(dashboard, '/'), true);
