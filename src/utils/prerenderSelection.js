@@ -1,7 +1,7 @@
 import { htmlToText } from './seo.js';
 
 // One budget for all generated HTML, including short URLs.
-export const PRERENDER_LIMITS = { total: 3500, short: 250, hubs: 300, temas: 500 };
+export const PRERENDER_LIMITS = { total: 5000, short: 250, hubs: 300, temas: 500 };
 
 const provaYear = (prova) => Math.max(0, ...(String(prova?.nomeProva || '').match(/\b(?:19|20)\d{2}\b/g) || [String(prova?.dataAplicacao || '').slice(0, 4)]).map(Number).filter(Number.isFinite));
 const byProva = (a, b) => provaYear(b) - provaYear(a) || Number(b.Id) - Number(a.Id);

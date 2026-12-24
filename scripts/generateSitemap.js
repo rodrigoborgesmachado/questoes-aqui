@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { buildSitemap, getStaticLocs, SITE_URL } from '../src/utils/sitemap.js';
-import { prerenderFile, provaPage, questaoPage, renderPage, shortUrlPage, temaPage, tipoPage } from '../src/utils/prerender.js';
+import { prerenderFile, provaPage, questaoPage, renderPage, shortUrlPage, stableEntry, temaPage, tipoPage } from '../src/utils/prerender.js';
 import { PRERENDER_LIMITS, selectPrerender } from '../src/utils/prerenderSelection.js';
 import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
 import { PROJECT_TOKEN } from '../src/services/apiServices/projectToken.js';
@@ -33,7 +33,9 @@ const fetchAll = async (endpoint, params = '') => {
 const hasTipo = (prova, descricao) => (prova?.tipoProvaAssociado || []).some((associado) => associado.tipoProva?.descricao === descricao);
 
 const prerender = async (selection, provas, questoes) => {
-    const template = await readFile('dist/index.html', 'utf8');
+    const { template, files } = stableEntry(await readFile('dist/index.html', 'utf8'));
+    if (!Object.keys(files).length) console.warn('Arquivos de entrada não identificados; páginas mantidas com as referências da versão.');
+    for (const [name, content] of Object.entries(files)) await writeFile(`dist/${name}`, content);
     const { questoesPorProva } = selection;
     // Render lazily after selection: unselected questions never produce page objects.
     const pages = [
