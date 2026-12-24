@@ -11,7 +11,7 @@ const p1 = prova(1, 2026);
 const p2 = prova(2, 2025);
 
 test('orçamento prioriza as páginas do sitemap sobre as URLs curtas', () => {
-    const questoes = Array.from({ length: 5000 }, (_, i) => question(i + 1, i % 2 ? p1 : p2));
+    const questoes = Array.from({ length: PRERENDER_LIMITS.total }, (_, i) => question(i + 1, i % 2 ? p1 : p2));
     const selected = selectPrerender([p1, p2], questoes, [{ descricao: 'ENEM' }]);
     const full = selected.tipos.length + selected.provas.length + selected.temas.length + selected.questoes.length;
     assert.equal(full, PRERENDER_LIMITS.total);
