@@ -17,7 +17,7 @@ const publicQuestoesApi = {
     },
 
     getQuestaoById: async (id) => {
-        const response = await api.get('/PublicQuestoes/questao-by-id', { params: { id } });
+        const response = await api.get('/PublicQuestoes/questao-by-id', { params: { id }, timeout: 15000 });
         return response.data;
     },
 

@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { buildSitemap, getStaticLocs, SITE_URL } from '../src/utils/sitemap.js';
-import { provaPage, questaoPage, renderPage, shortUrlPage, temaPage, tipoPage } from '../src/utils/prerender.js';
+import { prerenderFile, provaPage, questaoPage, renderPage, shortUrlPage, temaPage, tipoPage } from '../src/utils/prerender.js';
 import { PRERENDER_LIMITS, selectPrerender } from '../src/utils/prerenderSelection.js';
 import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
 import { PROJECT_TOKEN } from '../src/services/apiServices/projectToken.js';
@@ -47,8 +48,9 @@ const prerender = async (selection, provas, questoes) => {
     ];
     for (const createPage of pages) {
         const page = createPage();
-        await mkdir(`dist${page.path}`, { recursive: true });
-        await writeFile(`dist${page.path}/index.html`, renderPage(template, page));
+        const file = `dist${prerenderFile(page.path)}`;
+        await mkdir(dirname(file), { recursive: true });
+        await writeFile(file, renderPage(template, page));
     }
     const shortPages = selection.shortCandidates.map(({ item, kind }) => shortUrlPage(item, kind)).filter(Boolean);
     for (const page of shortPages) {
@@ -73,8 +75,9 @@ try {
     console.warn(`Geração de SEO incompleta; páginas restantes continuam disponíveis pelo React: ${error.message}`);
 }
 
-const files = (await readdir('dist', { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
+const entries = await readdir('dist', { recursive: true, withFileTypes: true });
+const files = entries.filter((entry) => entry.isFile());
 const sizes = await Promise.all(files.map((entry) => stat(`${entry.parentPath}/${entry.name}`).then((info) => info.size)));
 const bytes = sizes.reduce((sum, size) => sum + size, 0);
-console.log(`SEO concluído em ${((performance.now() - startedAt) / 1000).toFixed(1)}s. Artefato: ${files.length} arquivos, ${(bytes / 1024 / 1024).toFixed(1)} MiB.`);
+console.log(`SEO concluído em ${((performance.now() - startedAt) / 1000).toFixed(1)}s. Artefato: ${files.length} arquivos em ${entries.length - files.length} pastas, ${(bytes / 1024 / 1024).toFixed(1)} MiB.`);
 if (files.length > 15000 || bytes > 250 * 1024 * 1024) throw new Error('Artefato excede os limites conservadores do Azure Static Web Apps.');

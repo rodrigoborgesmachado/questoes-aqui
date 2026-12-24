@@ -39,6 +39,9 @@ export const shortUrlPage = (item, kind) => {
     };
 };
 
+// One folder less per page than path/index.html, to lighten the Azure deploy.
+export const prerenderFile = (path) => `${path}.html`;
+
 export const renderPage = (template, { title, description, path, jsonLd, body, visible = false }) => {
     const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
     const url = `${SITE_URL}${path}`;

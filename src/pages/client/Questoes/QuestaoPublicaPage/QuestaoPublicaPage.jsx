@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import QuestionView from '../../../../components/client/QuestionView/QuestionView';
@@ -10,6 +9,7 @@ import Seo from '../../../../components/common/Seo/Seo';
 import { canonicalLocation, provaPath, questaoPath } from '../../../../utils/slug';
 import { getQuestaoLinks, questaoDescription, questaoJsonLd, questaoLabel, questaoTitle } from '../../../../utils/seo';
 import { getQuestionSummary } from '../../../../utils/questionHtml';
+import { comNovasTentativas } from '../../../../utils/novasTentativas';
 
 const QuestaoPublicaPage = () => {
     const { id } = useParams();
@@ -17,9 +17,12 @@ const QuestaoPublicaPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-    const [questao, setQuestao] = useState(null);
+    const [questaoCarregada, setQuestaoCarregada] = useState(null);
+    const [erroId, setErroId] = useState(null);
+    const [reload, setReload] = useState(0);
     const [showComments, setShowComments] = useState(false);
     const [linksQuestao, setLinksQuestao] = useState(null);
+    const questao = questaoCarregada?.Id === Number(id) ? questaoCarregada : null;
     const links = questao && linksQuestao?.id === questao.Id ? linksQuestao : { mesmaMateria: [] };
     const answerUrl = `/praticar?id=${id}`;
 
@@ -30,19 +33,25 @@ const QuestaoPublicaPage = () => {
     }, [questao, id, location, navigate]);
 
     useEffect(() => {
+        let active = true;
         const fetchItem = async () => {
+            setErroId(null);
             dispatch(setLoading(true));
             try {
-                const response = await publicQuestoesApi.getQuestaoById(id);
-                setQuestao(response.object || null);
+                const response = await comNovasTentativas(() => publicQuestoesApi.getQuestaoById(id), { continuar: () => active });
+                if (active) setQuestaoCarregada(response.object || null);
             } catch {
-                toast.error('Erro ao buscar a questão.');
+                if (active) setErroId(id);
             } finally {
-                dispatch(setLoading(false));
+                if (active) dispatch(setLoading(false));
             }
         };
         fetchItem();
-    }, [id, dispatch]);
+        return () => {
+            active = false;
+            dispatch(setLoading(false));
+        };
+    }, [id, reload, dispatch]);
 
     useEffect(() => {
         if (!questao?.codigoProva) {
@@ -79,6 +88,12 @@ const QuestaoPublicaPage = () => {
             <button type="button" className="btn btn-link link-secondary small px-0 mb-3" onClick={() => navigate(-1)}>
                 <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar
             </button>
+            {erroId === id && (
+                <div className="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+                    <span>Não foi possível carregar a questão agora.</span>
+                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setReload((value) => value + 1)}>Tentar novamente</button>
+                </div>
+            )}
             {questao && (
                 <div className="card border-0 shadow-sm">
                     <div className="card-body p-4">
