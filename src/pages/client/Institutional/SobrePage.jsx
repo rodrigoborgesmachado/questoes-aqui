@@ -45,10 +45,11 @@ function SobrePage() {
                     {!ehApp() && <> Conheça os <Link to='/planos'>planos</Link>.</>}
                 </p>
 
-                <h2 className='institutional-section-title'>Aprova IF e Aprova UFU</h2>
+                <h2 className='institutional-section-title'>Aprova IF, Aprova UFU e Aprova ENEM</h2>
                 <p className='institutional-paragraph'>
-                    Para quem vai prestar o IFTM ou a UFU, o <a href='https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova IF</a> e
-                    o <a href='https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova UFU</a> oferecem
+                    Para quem vai prestar o IFTM, a UFU ou o Enem, o <a href='https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova IF</a>,
+                    o <a href='https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova UFU</a> e
+                    o <a href='https://aprova-enem.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova ENEM</a> oferecem
                     trilhas de preparação com as questões do Questões Aqui.
                 </p>
 

@@ -82,6 +82,10 @@ export default function SimularEnemPage() {
                     );
                 })}
             </div>
+            <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-0">
+                <span><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>Vai prestar o Enem? Prepare-se com o Aprova ENEM.</span>
+                <a href="https://aprova-enem.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=simular" target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">Conhecer o Aprova ENEM<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i></a>
+            </div>
             <p className="small text-body-secondary mt-4 mb-0">As notas são estimativas, sem vínculo com o Inep. Cada área costuma ficar entre {formatarNota(300)} e {formatarNota(900)}, e a redação vai de 0 a 1000. Fazer as provas é exclusivo do Premium. <Link to="/enem/como-a-nota-e-calculada">Veja como a nota é calculada</Link>.</p>
         </>
     );
