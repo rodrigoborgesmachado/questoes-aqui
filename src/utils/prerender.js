@@ -39,6 +39,28 @@ export const shortUrlPage = (item, kind) => {
     };
 };
 
+// One folder less per page than path/index.html, to lighten the Azure deploy.
+export const prerenderFile = (path) => `${path}.html`;
+
+// Fixed names keep the pages identical between deploys: Azure only redistributes changed files.
+export const stableEntry = (template) => {
+    const tags = template.match(/[ \t]*<(?:script type="module"[^>]*><\/script>|link rel="(?:modulepreload|stylesheet)"[^>]*>)\r?\n?/g) || [];
+    const urls = (pattern) => tags.map((tag) => tag.match(pattern)?.[1]).filter(Boolean);
+    const scripts = [...urls(/rel="modulepreload".*href="(\/assets\/[^"]+)"/), ...urls(/<script.*src="(\/assets\/[^"]+)"/)];
+    const styles = urls(/rel="stylesheet".*href="(\/assets\/[^"]+)"/);
+    if (!scripts.length || !styles.length || scripts.length + styles.length !== tags.length) {
+        return { template, files: {} };
+    }
+    const entry = '<link rel="stylesheet" href="/entrada.css" />\n    <script type="module" src="/entrada.js"></script>';
+    return {
+        template: tags.reduce((html, tag) => html.replace(tag, ''), template).replace('</head>', () => `  ${entry}\n  </head>`),
+        files: {
+            'entrada.js': scripts.map((url) => `import '${url}';\n`).join(''),
+            'entrada.css': styles.map((url) => `@import url('${url}');\n`).join(''),
+        },
+    };
+};
+
 export const renderPage = (template, { title, description, path, jsonLd, body, visible = false }) => {
     const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
     const url = `${SITE_URL}${path}`;

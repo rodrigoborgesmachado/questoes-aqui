@@ -4,7 +4,8 @@
     { "route": "/listagemquestoes*", "redirect": "/questoes", "statusCode": 301 },
     { "route": "/questaopublica*", "redirect": "/questoes", "statusCode": 301 },
     { "route": "/notasCorte", "redirect": "/sisu/notas-de-corte", "statusCode": 301 },
-    { "route": "/calculadoraEnem", "redirect": "/sisu/calculadora-enem", "statusCode": 301 }
+    { "route": "/calculadoraEnem", "redirect": "/sisu/calculadora-enem", "statusCode": 301 },
+    { "route": "/assets/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } }
   ],
   "navigationFallback": {
     "rewrite": "/spa.html",

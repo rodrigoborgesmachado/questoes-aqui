@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRERENDER_LIMITS, selectPrerender } from '../src/utils/prerenderSelection.js';
-import { renderPage, temaPage } from '../src/utils/prerender.js';
+import { prerenderFile, renderPage, temaPage } from '../src/utils/prerender.js';
 import { buildSitemap } from '../src/utils/sitemap.js';
 
 const prova = (Id, year) => ({ Id, nomeProva: `Prova ${year}` });
@@ -10,13 +10,15 @@ const limits = { total: 10, short: 2, hubs: 3, temas: 2 };
 const p1 = prova(1, 2026);
 const p2 = prova(2, 2025);
 
-test('orçamento inclui páginas completas e URLs curtas, mesmo com milhares de questões', () => {
+test('orçamento prioriza as páginas do sitemap sobre as URLs curtas', () => {
     const questoes = Array.from({ length: 5000 }, (_, i) => question(i + 1, i % 2 ? p1 : p2));
     const selected = selectPrerender([p1, p2], questoes, [{ descricao: 'ENEM' }]);
     const full = selected.tipos.length + selected.provas.length + selected.temas.length + selected.questoes.length;
-    assert.equal(full + selected.shortCandidates.length, PRERENDER_LIMITS.total);
-    assert.equal(selected.shortCandidates.length, PRERENDER_LIMITS.short);
-    for (const { item, kind } of selected.shortCandidates) assert.ok((kind === 'provas' ? selected.provas : selected.questoes).includes(item));
+    assert.equal(full, PRERENDER_LIMITS.total);
+    assert.equal(selected.shortCandidates.length, 0);
+    const comSobra = selectPrerender([p1, p2], questoes.slice(0, 5), [], limits);
+    assert.equal(comSobra.shortCandidates.length, limits.short);
+    for (const { item, kind } of comSobra.shortCandidates) assert.ok((kind === 'provas' ? comSobra.provas : comSobra.questoes).includes(item));
 });
 
 test('questões alternam entre provas priorizando ano de aplicação e não data de edição', () => {
@@ -56,6 +58,10 @@ test('temas usam relações públicas, distribuem matérias e não incluem temas
     assert.ok(html.includes('Enunciado'));
     assert.ok(html.includes('/questoes/1/prova-2026-questao-1'));
     assert.equal(html.includes('justificativaDificuldade'), false);
+});
+
+test('página é gravada como arquivo html, sem pasta própria', () => {
+    assert.equal(prerenderFile('/questoes/1/prova-2026-questao-1'), '/questoes/1/prova-2026-questao-1.html');
 });
 
 test('catálogo vazio e orçamento pequeno não excedem limite nem geram caminhos fictícios', () => {
