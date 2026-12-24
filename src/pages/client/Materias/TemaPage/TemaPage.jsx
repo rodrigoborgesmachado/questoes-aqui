@@ -8,6 +8,7 @@ import aulasApi from '../../../../services/apiServices/aulasApi';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
 import PremiumConvite from '../../../../components/client/Assinatura/PremiumConvite';
+import MaterialConteudo from '../../../../components/client/MaterialConteudo/MaterialConteudo';
 import QuestionListItem from '../../../../components/client/QuestionListItem/QuestionListItem';
 import { selectIsPremium } from '../../../../services/redux/assinaturaSlice';
 import { videoEmbedUrl } from '../../../../utils/aulas';
@@ -129,7 +130,7 @@ const TemaPage = () => {
                     {completo.conteudo && (
                         <div className="card border-0 shadow-sm mb-4">
                             <div className="card-body">
-                                <div className="question-statement mb-0" dangerouslySetInnerHTML={{ __html: completo.conteudo }}></div>
+                                <MaterialConteudo conteudo={completo.conteudo} />
                             </div>
                         </div>
                     )}

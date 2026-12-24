@@ -6,6 +6,7 @@ import { setLoading } from '../../../../services/redux/loadingSlice';
 import aulasApi from '../../../../services/apiServices/aulasApi';
 import Seo from '../../../../components/common/Seo/Seo';
 import PremiumConvite from '../../../../components/client/Assinatura/PremiumConvite';
+import MaterialConteudo from '../../../../components/client/MaterialConteudo/MaterialConteudo';
 import { aulasPath, marcarAulaVista, videoEmbedUrl } from '../../../../utils/aulas';
 import { codigoBloqueio, PREMIUM_REQUIRED } from '../../../../utils/assinatura';
 
@@ -82,7 +83,7 @@ const AulaPage = () => {
                     <div className="card border-0 shadow-sm mb-4">
                         <div className="card-body">
                             {aula.conteudo
-                                ? <div className="question-statement mb-0" dangerouslySetInnerHTML={{ __html: aula.conteudo }}></div>
+                                ? <MaterialConteudo conteudo={aula.conteudo} />
                                 : <p className="text-body-secondary mb-0">O material desta aula está em preparação. Enquanto isso, pratique com as questões da prova sobre o tema.</p>}
                         </div>
                     </div>
