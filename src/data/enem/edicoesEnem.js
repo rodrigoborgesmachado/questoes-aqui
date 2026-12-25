@@ -53,7 +53,7 @@ const enem = {
     ],
     calendario: [
         {
-            titulo: 'Enem 2026 e Sisu 2027',
+            titulo: 'Enem 2026',
             situacao: 'Em andamento',
             datas: [
                 { label: 'Resultado do Enem', date: '2027-01-18' },

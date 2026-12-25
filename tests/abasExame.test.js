@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import enem from '../src/data/enem/edicoesEnem.js';
 import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
-import { abaDoTipo, abasDoTipo, atalhosDoTipo, conteudoDoTipo, parametrosDaAba } from '../src/utils/abasExame.js';
+import { abaDoTipo, abasDoTipo, aprovaDoTipo, atalhosDoTipo, conteudoDoTipo, parametrosDaAba } from '../src/utils/abasExame.js';
 import { proximasEdicoes } from '../src/utils/exames.js';
 
 const ids = (tipo) => abasDoTipo(tipo).map((aba) => aba.id);
@@ -11,10 +11,10 @@ test('cada exame tem as abas esperadas e os demais tipos ficam sem abas', () => 
     assert.deepEqual(ids('UFU'), ['provas', 'vestibulares', 'notas-de-corte', 'redacao']);
     assert.deepEqual(ids('IFTM'), ['provas', 'processos', 'notas-de-corte']);
     assert.deepEqual(ids('ENEM'), ['provas', 'edicoes', 'redacao', 'como-funciona']);
-    for (const tipo of ['ITA', 'Fuvest', 'OAB', 'CFC']) {
+    for (const tipo of ['ITA', 'Fuvest', 'OAB', 'CFC', 'CPA']) {
         assert.deepEqual(ids(tipo), ['provas', 'edicoes', 'como-funciona'], tipo);
     }
-    assert.deepEqual(ids('CPA'), []);
+    assert.deepEqual(ids('Detran'), []);
     assert.deepEqual(ids(''), []);
 });
 
@@ -24,7 +24,7 @@ test('aba inválida, ausente ou de outro exame volta para provas', () => {
     assert.equal(abaDoTipo('ENEM', 'redacao'), 'redacao');
     assert.equal(abaDoTipo('IFTM', 'vestibulares'), 'provas');
     assert.equal(abaDoTipo('OAB', 'redacao'), 'provas');
-    assert.equal(abaDoTipo('CPA', 'edicoes'), 'provas');
+    assert.equal(abaDoTipo('Detran', 'edicoes'), 'provas');
     assert.equal(abaDoTipo('UFU', null), 'provas');
 });
 
@@ -38,9 +38,11 @@ test('quem tem aba de edições ou de regras tem conteúdo para mostrar', () => 
     }
 });
 
-test('o link do Aprova aparece só para as marcas publicadas', () => {
-    const comAprova = tiposProva.map((tipo) => tipo.descricao).filter((tipo) => atalhosDoTipo(tipo).some((atalho) => atalho.href?.startsWith('https://aprova-')));
-    assert.deepEqual(comAprova, ['ENEM', 'UFU', 'IFTM', 'OAB']);
+test('a aba do Aprova aparece só para as marcas publicadas e não repete nos atalhos', () => {
+    const tipos = tiposProva.map((tipo) => tipo.descricao);
+    assert.deepEqual(tipos.filter(aprovaDoTipo), ['ENEM', 'UFU', 'IFTM', 'OAB']);
+    assert.ok(aprovaDoTipo('IFTM').href.startsWith('https://aprova-if.sunsalesystem.com.br/'));
+    assert.ok(tipos.flatMap(atalhosDoTipo).every((atalho) => atalho.path.startsWith('/')));
 });
 
 test('trocar de aba mantém os filtros e limpa a página', () => {

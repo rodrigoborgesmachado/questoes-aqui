@@ -33,7 +33,7 @@ const enemMenuItem = {
         { path: '/redacao/enem', label: 'Treinar redação Enem', icon: 'bi-pen' },
     ],
 };
-const outrosExamesMenuItem = { path: '/outros-exames', label: 'Outros exames', aprova: criarLinkAprova('OAB'), children: outrosExames };
+const outrosExamesMenuItem = { path: '/outros-exames', label: 'Outros exames', children: outrosExames };
 const provasMenuItem = {
     path: '/provas', label: 'Provas', children: [
         { path: '/provas', label: 'Todas as provas', icon: 'bi-journal-text' },
