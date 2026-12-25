@@ -45,11 +45,12 @@ function SobrePage() {
                     {!ehApp() && <> Conheça os <Link to='/planos'>planos</Link>.</>}
                 </p>
 
-                <h2 className='institutional-section-title'>Aprova IF, Aprova UFU e Aprova ENEM</h2>
+                <h2 className='institutional-section-title'>Aprova IF, Aprova UFU, Aprova ENEM e Aprova ITA</h2>
                 <p className='institutional-paragraph'>
-                    Para quem vai prestar o IFTM, a UFU ou o Enem, o <a href='https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova IF</a>,
-                    o <a href='https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova UFU</a> e
-                    o <a href='https://aprova-enem.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova ENEM</a> oferecem
+                    Para quem vai prestar o IFTM, a UFU, o Enem ou o ITA, o <a href='https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova IF</a>,
+                    o <a href='https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova UFU</a>,
+                    o <a href='https://aprova-enem.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova ENEM</a> e
+                    o <a href='https://aprova-ita.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=sobre' target='_blank' rel='noopener noreferrer'>Aprova ITA</a> oferecem
                     trilhas de preparação com as questões do Questões Aqui.
                 </p>
 

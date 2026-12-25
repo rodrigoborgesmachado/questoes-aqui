@@ -40,7 +40,7 @@ test('quem tem aba de edições ou de regras tem conteúdo para mostrar', () => 
 
 test('a aba do Aprova aparece só para as marcas publicadas e não repete nos atalhos', () => {
     const tipos = tiposProva.map((tipo) => tipo.descricao);
-    assert.deepEqual(tipos.filter(aprovaDoTipo), ['ENEM', 'UFU', 'IFTM', 'OAB']);
+    assert.deepEqual(tipos.filter(aprovaDoTipo), ['ENEM', 'UFU', 'IFTM', 'ITA', 'OAB']);
     assert.ok(aprovaDoTipo('IFTM').href.startsWith('https://aprova-if.sunsalesystem.com.br/'));
     assert.ok(tipos.flatMap(atalhosDoTipo).every((atalho) => atalho.path.startsWith('/')));
 });
