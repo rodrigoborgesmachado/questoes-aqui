@@ -3,15 +3,7 @@ import assert from 'node:assert/strict';
 import processosUfu from '../src/data/ufu/processosUfu.js';
 import { anosNotasCorteUfu, notasCorteUfu } from '../src/data/ufu/notasCorteUfu.js';
 import redacaoUfu from '../src/data/ufu/redacaoUfu.js';
-import { abaUfu, cursosUfu, descricaoOfertaUfu, formatarAcertos, formatarDataProcesso, formatarEscore, modalidadesDaOferta, modalidadesUfu, ofertasUfu, ordenarProcessos, statusProcessoLabels, urlRedacaoAprovaUfu } from '../src/utils/vestibularUfu.js';
-
-test('aba inválida ou ausente volta para provas', () => {
-    assert.equal(abaUfu('notas-de-corte'), 'notas-de-corte');
-    assert.equal(abaUfu('vestibulares'), 'vestibulares');
-    assert.equal(abaUfu('redacao'), 'redacao');
-    assert.equal(abaUfu('outra'), 'provas');
-    assert.equal(abaUfu(null), 'provas');
-});
+import { cursosUfu, descricaoOfertaUfu, formatarAcertos, formatarDataProcesso, formatarEscore, modalidadesDaOferta, modalidadesUfu, ofertasUfu, ordenarProcessos, statusProcessoLabels, urlRedacaoAprovaUfu } from '../src/utils/vestibularUfu.js';
 
 test('processos ficam do mais recente para o mais antigo e datas no padrão brasileiro', () => {
     const ordenados = ordenarProcessos([{ period: '2015-2' }, { period: '2027-2' }, { period: '2020-1' }]);

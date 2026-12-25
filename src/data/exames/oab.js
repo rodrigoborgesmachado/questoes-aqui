@@ -190,7 +190,6 @@ const oab = {
         ['Fui reprovado na 2ª fase. Preciso refazer a 1ª?', 'Na edição seguinte, não: dá para reaproveitar a aprovação na 1ª fase uma vez e fazer só a 2ª, com nova inscrição e nova taxa. As regras saem no edital complementar.'],
         ['Como fica a nota quando uma questão é anulada?', 'Todos os candidatos recebem o ponto da questão. Quem já tinha pontuado nela não ganha outro.'],
     ],
-    aprova: { texto: 'Vai fazer a OAB? No Aprova OAB há resolução comentada, simulado com o tempo da prova e treino da 2ª fase de Direito do Trabalho.', label: 'Conhecer o Aprova OAB', url: 'https://aprova-oab.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas' },
 };
 
 export default oab;

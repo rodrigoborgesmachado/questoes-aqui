@@ -5,8 +5,6 @@ export const ABAS_UFU = [
     { id: 'redacao', label: 'Redação', icone: 'bi-pencil-square' },
 ];
 
-export const abaUfu = (valor) => (ABAS_UFU.some((aba) => aba.id === valor) ? valor : 'provas');
-
 export const statusProcessoLabels = {
     abertas: 'Inscrições abertas',
     andamento: 'Em andamento',

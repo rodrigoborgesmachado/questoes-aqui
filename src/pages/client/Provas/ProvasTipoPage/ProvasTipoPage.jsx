@@ -1,22 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setLoading } from '../../../../services/redux/loadingSlice';
 import provaApi from '../../../../services/apiServices/provaApi';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
+import AbasExame from '../../../../components/client/AbasExame/AbasExame';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
 import conteudoExames from '../../../../data/exames';
+import { abaDoTipo, parametrosDaAba } from '../../../../utils/abasExame';
 import { provaPath } from '../../../../utils/slug';
 import { tipoDescription, tipoTitle } from '../../../../utils/seo';
-import ConteudoExame, { DestaquesExame } from './ConteudoExame';
+import { DestaquesExame, EdicoesExame, FuncionamentoExame } from './ConteudoExame';
 
 const QUANTITY = 20;
 
 const ProvasTipoPage = ({ tipo }) => {
     const dispatch = useDispatch();
     const conteudo = conteudoExames[tipo.descricao];
+    const [searchParams, setSearchParams] = useSearchParams();
+    const aba = conteudo ? abaDoTipo(tipo.descricao, searchParams.get('aba')) : 'provas';
     const [items, setItems] = useState([]);
     const [materias, setMaterias] = useState([]);
     const [page, setPage] = useState(1);
@@ -51,6 +55,10 @@ const ProvasTipoPage = ({ tipo }) => {
         fetchItems();
     }, [page, tipo.descricao, dispatch]);
 
+    const handleAbaChange = (novaAba) => {
+        setSearchParams((previous) => parametrosDaAba(previous, novaAba));
+    };
+
     const handlePageChange = (newPage) => {
         if (newPage > 0 && newPage <= totalPages) {
             setPage(newPage);
@@ -73,35 +81,40 @@ const ProvasTipoPage = ({ tipo }) => {
 
             {conteudo && <DestaquesExame destaques={conteudo.destaques} />}
 
-            {materias.length > 0 && (
-                <div className="mb-4">
-                    <h2 className="h6 mb-2">Questões por disciplina</h2>
-                    <div className="d-flex flex-wrap gap-2">
-                        {materias.map((materia) => (
-                            <Link key={materia} to={`/questoes?${new URLSearchParams({ tipos: tipo.descricao, materias: materia })}`} className="badge rounded-pill question-badge text-decoration-none">{materia}</Link>
-                        ))}
-                    </div>
-                </div>
-            )}
+            {conteudo && <AbasExame tipo={tipo.descricao} aba={aba} onChange={handleAbaChange} />}
 
-            <div className="list-group">
-                {items.map((item) => (
-                    <Link key={item.Id} to={provaPath(item)} className="list-group-item list-group-item-action d-flex flex-wrap justify-content-between gap-2">
-                        <span>{item.nomeProva}</span>
-                        <span className="small text-body-secondary">{[item.banca, `${item.quantidadeQuestoesTotal || 0} questões`].filter(Boolean).join(' · ')}</span>
-                    </Link>
-                ))}
+            <div hidden={aba !== 'provas'}>
+                {materias.length > 0 && (
+                    <div className="mb-4">
+                        <h2 className="h6 mb-2">Questões por disciplina</h2>
+                        <div className="d-flex flex-wrap gap-2">
+                            {materias.map((materia) => (
+                                <Link key={materia} to={`/questoes?${new URLSearchParams({ tipos: tipo.descricao, materias: materia })}`} className="badge rounded-pill question-badge text-decoration-none">{materia}</Link>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <div className="list-group">
+                    {items.map((item) => (
+                        <Link key={item.Id} to={provaPath(item)} className="list-group-item list-group-item-action d-flex flex-wrap justify-content-between gap-2">
+                            <span>{item.nomeProva}</span>
+                            <span className="small text-body-secondary">{[item.banca, `${item.quantidadeQuestoesTotal || 0} questões`].filter(Boolean).join(' · ')}</span>
+                        </Link>
+                    ))}
+                </div>
+
+                {items.length === 0 && <p className="text-body-secondary">Nenhuma prova encontrada.</p>}
+
+                {totalPages > 1 && (
+                    <div className="d-flex justify-content-end mt-4">
+                        <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
+                    </div>
+                )}
             </div>
 
-            {items.length === 0 && <p className="text-body-secondary">Nenhuma prova encontrada.</p>}
-
-            {totalPages > 1 && (
-                <div className="d-flex justify-content-end mt-4">
-                    <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
-                </div>
-            )}
-
-            {conteudo && <ConteudoExame conteudo={conteudo} />}
+            {conteudo && <div hidden={aba !== 'edicoes'}><EdicoesExame conteudo={conteudo} /></div>}
+            {conteudo && <div hidden={aba !== 'como-funciona'}><FuncionamentoExame conteudo={conteudo} /></div>}
         </>
     );
 };

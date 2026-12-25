@@ -27,18 +27,11 @@ export const DestaquesExame = ({ destaques }) => (
     </dl>
 );
 
-const ConteudoExame = ({ conteudo }) => {
+export const EdicoesExame = ({ conteudo }) => {
     const proximas = proximasEdicoes(conteudo.calendario);
 
     return (
-        <div className="d-flex flex-column gap-4 mt-5">
-            {conteudo.aprova && (
-                <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
-                    <span><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>{conteudo.aprova.texto}</span>
-                    <a href={conteudo.aprova.url} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">{conteudo.aprova.label}<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i></a>
-                </div>
-            )}
-
+        <div className="d-flex flex-column gap-4">
             {proximas.length > 0 && (
                 <section aria-labelledby="exame-datas">
                     <h2 id="exame-datas" className="h5 mb-3">Próximas datas</h2>
@@ -69,16 +62,6 @@ const ConteudoExame = ({ conteudo }) => {
                 </section>
             )}
 
-            <section aria-labelledby="exame-como-funciona">
-                <h2 id="exame-como-funciona" className="h5 mb-3">Como funciona o exame</h2>
-                {conteudo.comoFunciona.map(([titulo, texto]) => (
-                    <div key={titulo} className="mb-3">
-                        <h3 className="h6 mb-1">{titulo}</h3>
-                        <p className="text-body-secondary mb-0">{texto}</p>
-                    </div>
-                ))}
-            </section>
-
             <section aria-labelledby="exame-edicoes">
                 <h2 id="exame-edicoes" className="h5 mb-3">Editais, cadernos e gabaritos oficiais</h2>
                 {conteudo.avisoEdicoes && <p className="small text-body-secondary"><i className="bi bi-info-circle me-2" aria-hidden="true"></i>{conteudo.avisoEdicoes}</p>}
@@ -95,18 +78,30 @@ const ConteudoExame = ({ conteudo }) => {
                     ))}
                 </ul>
             </section>
-
-            <section aria-labelledby="exame-duvidas">
-                <h2 id="exame-duvidas" className="h5 mb-3">Dúvidas comuns</h2>
-                {conteudo.duvidas.map(([pergunta, resposta]) => (
-                    <div key={pergunta} className="mb-3">
-                        <h3 className="h6 mb-1">{pergunta}</h3>
-                        <p className="text-body-secondary mb-0">{resposta}</p>
-                    </div>
-                ))}
-            </section>
         </div>
     );
 };
 
-export default ConteudoExame;
+export const FuncionamentoExame = ({ conteudo }) => (
+    <div className="d-flex flex-column gap-4">
+        <section aria-labelledby="exame-como-funciona">
+            <h2 id="exame-como-funciona" className="h5 mb-3">Como funciona o exame</h2>
+            {conteudo.comoFunciona.map(([titulo, texto]) => (
+                <div key={titulo} className="mb-3">
+                    <h3 className="h6 mb-1">{titulo}</h3>
+                    <p className="text-body-secondary mb-0">{texto}</p>
+                </div>
+            ))}
+        </section>
+
+        <section aria-labelledby="exame-duvidas">
+            <h2 id="exame-duvidas" className="h5 mb-3">Dúvidas comuns</h2>
+            {conteudo.duvidas.map(([pergunta, resposta]) => (
+                <div key={pergunta} className="mb-3">
+                    <h3 className="h6 mb-1">{pergunta}</h3>
+                    <p className="text-body-secondary mb-0">{resposta}</p>
+                </div>
+            ))}
+        </section>
+    </div>
+);
