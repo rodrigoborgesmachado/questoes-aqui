@@ -3,14 +3,7 @@ import assert from 'node:assert/strict';
 import processosIftm from '../src/data/iftm/processosIftm.js';
 import { anosNotasCorteIftm, notasCorteIftm } from '../src/data/iftm/notasCorteIftm.js';
 import { ordenarProcessos, statusProcessoLabels } from '../src/utils/vestibularUfu.js';
-import { abaIftm, campiIftm, cursosIftm, formatarPontos, gruposDaNota, gruposIftm, notasCorteIftmPorAno, percentualAcertos } from '../src/utils/processoSeletivoIftm.js';
-
-test('aba inválida ou ausente volta para provas', () => {
-    assert.equal(abaIftm('processos'), 'processos');
-    assert.equal(abaIftm('notas-de-corte'), 'notas-de-corte');
-    assert.equal(abaIftm('vestibulares'), 'provas');
-    assert.equal(abaIftm(null), 'provas');
-});
+import { campiIftm, cursosIftm, formatarPontos, gruposDaNota, gruposIftm, notasCorteIftmPorAno, percentualAcertos } from '../src/utils/processoSeletivoIftm.js';
 
 test('processos do IFTM ficam do mais recente para o mais antigo', () => {
     const ordenados = ordenarProcessos(processosIftm);

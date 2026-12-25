@@ -7,11 +7,12 @@ import provaApi from '../../../../services/apiServices/provaApi';
 import publicQuestoesApi from '../../../../services/apiServices/publicQuestoesApi';
 import Pagination from '../../../../components/common/Pagination/Pagination';
 import Seo from '../../../../components/common/Seo/Seo';
+import AbasExame from '../../../../components/client/AbasExame/AbasExame';
 import MateriaisApoio from '../../../../components/client/MateriaisApoio/MateriaisApoio';
 import SimuladoLink from '../../../../components/client/SimuladoLink/SimuladoLink';
 import { provaPath } from '../../../../utils/slug';
-import { ABAS_UFU, abaUfu } from '../../../../utils/vestibularUfu';
-import { ABAS_IFTM, abaIftm } from '../../../../utils/processoSeletivoIftm';
+import { abaDoTipo, conteudoDoTipo, parametrosDaAba } from '../../../../utils/abasExame';
+import { DestaquesExame, EdicoesExame, FuncionamentoExame } from '../ProvasTipoPage/ConteudoExame';
 import tiposProva from './tiposProva';
 import './ProvasPage.css';
 
@@ -19,7 +20,6 @@ const VestibularesUfu = lazy(() => import('./VestibularesUfu'));
 const NotasCorteUfu = lazy(() => import('./NotasCorteUfu'));
 const RedacaoUfu = lazy(() => import('./RedacaoUfu'));
 const RedacaoEnem = lazy(() => import('./RedacaoEnem'));
-const ABAS_ENEM = [{ id: 'provas', label: 'Provas', icone: 'bi-journal-bookmark' }, { id: 'redacao', label: 'Redação', icone: 'bi-pencil-square' }];
 const ProcessosIftm = lazy(() => import('./ProcessosIftm'));
 const NotasCorteIftm = lazy(() => import('./NotasCorteIftm'));
 
@@ -38,8 +38,9 @@ const ProvasPage = () => {
     const showTipos = !bancasFilter && !tiposFilter && !searchParams.get('todas') && !searchParams.get('page');
     const isUfu = tiposFilter === 'UFU';
     const isIftm = tiposFilter === 'IFTM';
-    const isEnem = tiposFilter === 'ENEM';
-    const aba = isUfu ? abaUfu(searchParams.get('aba')) : isIftm ? abaIftm(searchParams.get('aba')) : isEnem && searchParams.get('aba') === 'redacao' ? 'redacao' : 'provas';
+    const aba = abaDoTipo(tiposFilter, searchParams.get('aba'));
+    const conteudo = conteudoDoTipo(tiposFilter);
+    const isRedacaoEnem = tiposFilter === 'ENEM' && aba === 'redacao';
     const [items, setItems] = useState([]);
     const [totalItens, setTotalItens] = useState(0);
     const [bancas, setBancas] = useState([]);
@@ -114,16 +115,7 @@ const ProvasPage = () => {
     };
 
     const handleAbaChange = (novaAba) => {
-        setSearchParams((previous) => {
-            const next = new URLSearchParams(previous);
-            if (novaAba === 'provas') {
-                next.delete('aba');
-            } else {
-                next.set('aba', novaAba);
-            }
-            next.delete('page');
-            return next;
-        });
+        setSearchParams((previous) => parametrosDaAba(previous, novaAba));
     };
 
     const handlePageChange = (newPage) => {
@@ -174,31 +166,7 @@ const ProvasPage = () => {
         );
     }
 
-    const abasTipo = (isUfu || isIftm || isEnem) && (
-        <>
-            <ul className="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-4">
-                {(isUfu ? ABAS_UFU : isEnem ? ABAS_ENEM : ABAS_IFTM).map((item) => (
-                    <li key={item.id} className="nav-item">
-                        <button type="button" className={`nav-link text-nowrap ${aba === item.id ? 'active' : ''}`} aria-current={aba === item.id ? 'page' : undefined} onClick={() => handleAbaChange(item.id)}>
-                            <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
-                        </button>
-                    </li>
-                ))}
-            </ul>
-            {isEnem && <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                <span><i className="bi bi-stopwatch me-2" aria-hidden="true"></i>Faça o Enem completo de um ano: os dois dias, a redação e sua nota estimada por área, com a média geral.</span>
-                <Link to="/enem/simular" className="btn btn-primary btn-sm">Simular o ano completo</Link>
-            </div>}
-            {isEnem && <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                <span><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>Vai prestar o Enem? Prepare-se com o Aprova ENEM.</span>
-                <a href="https://aprova-enem.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas" target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">Conhecer o Aprova ENEM<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i></a>
-            </div>}
-            {!isEnem && <div className="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                <span><i className="bi bi-mortarboard me-2" aria-hidden="true"></i>{isUfu ? 'Vai prestar o vestibular da UFU? Prepare-se com o Aprova UFU.' : 'Vai prestar o processo seletivo do IFTM? Prepare-se com o Aprova IF.'}</span>
-                <a href={isUfu ? 'https://aprova-ufu.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas' : 'https://aprova-if.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas'} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">{isUfu ? 'Conhecer o Aprova UFU' : 'Conhecer o Aprova IF'}<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i></a>
-            </div>}
-        </>
-    );
+    const abasTipo = <AbasExame tipo={tiposFilter} aba={aba} onChange={handleAbaChange} />;
 
     if (aba !== 'provas') {
         return (
@@ -208,14 +176,16 @@ const ProvasPage = () => {
                     <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Tipos de prova
                 </Link>
                 <div className="mb-4">
-                    <h1 className="h3 mb-1">{isUfu ? 'Provas da UFU' : isEnem ? 'Redação do Enem' : 'Provas do IFTM'}</h1>
-                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores, notas de corte e redação da Universidade Federal de Uberlândia.' : isEnem ? 'Como a redação do Enem é corrigida, o que zera o texto e os temas das provas anteriores.' : 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.'}</p>
+                    <h1 className="h3 mb-1">{isUfu ? 'Provas da UFU' : isRedacaoEnem ? 'Redação do Enem' : isIftm ? 'Provas do IFTM' : conteudo.titulo}</h1>
+                    <p className="text-body-secondary mb-0">{isUfu ? 'Vestibulares anteriores, notas de corte e redação da Universidade Federal de Uberlândia.' : isRedacaoEnem ? 'Como a redação do Enem é corrigida, o que zera o texto e os temas das provas anteriores.' : isIftm ? 'Processos seletivos anteriores e notas de corte dos Cursos Técnicos Integrados do Instituto Federal do Triângulo Mineiro.' : conteudo.descricao}</p>
                 </div>
                 {abasTipo}
                 <Suspense fallback={<p role="status">Carregando...</p>}>
                     {isUfu && (aba === 'vestibulares' ? <VestibularesUfu /> : aba === 'redacao' ? <RedacaoUfu /> : <NotasCorteUfu />)}
                     {isIftm && (aba === 'processos' ? <ProcessosIftm /> : <NotasCorteIftm />)}
-                    {isEnem && <RedacaoEnem />}
+                    {isRedacaoEnem && <RedacaoEnem />}
+                    {aba === 'edicoes' && <EdicoesExame conteudo={conteudo} />}
+                    {aba === 'como-funciona' && <><DestaquesExame destaques={conteudo.destaques} /><FuncionamentoExame conteudo={conteudo} /></>}
                 </Suspense>
             </>
         );

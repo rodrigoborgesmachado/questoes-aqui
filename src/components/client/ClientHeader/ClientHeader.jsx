@@ -25,13 +25,15 @@ const enemMenuItem = {
         { path: '/enem/simular', label: 'Simular o Enem', icon: 'bi-stopwatch' },
         { path: '/enem/como-a-nota-e-calculada', label: 'Como a nota é calculada', icon: 'bi-graph-up' },
         enemProvasItem,
+        { path: '/provas?tipos=ENEM&aba=edicoes', label: 'Edições anteriores', icon: 'bi-calendar-event', tipo: 'ENEM', aba: 'edicoes' },
+        { path: '/provas?tipos=ENEM&aba=como-funciona', label: 'Como funciona', icon: 'bi-info-circle', tipo: 'ENEM', aba: 'como-funciona' },
         { path: '/sisu/notas-de-corte', label: 'Notas de corte do Sisu', icon: 'bi-mortarboard' },
         { path: '/sisu/comparar', label: 'Compare com o corte do Sisu', icon: 'bi-bullseye' },
         { path: '/sisu/calculadora-enem', label: 'Média para o Sisu', icon: 'bi-calculator' },
         { path: '/redacao/enem', label: 'Treinar redação Enem', icon: 'bi-pen' },
     ],
 };
-const outrosExamesMenuItem = { path: '/outros-exames', label: 'Outros exames', children: outrosExames };
+const outrosExamesMenuItem = { path: '/outros-exames', label: 'Outros exames', aprova: criarLinkAprova('OAB'), children: outrosExames };
 const provasMenuItem = {
     path: '/provas', label: 'Provas', children: [
         { path: '/provas', label: 'Todas as provas', icon: 'bi-journal-text' },

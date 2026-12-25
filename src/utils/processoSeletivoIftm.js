@@ -4,8 +4,6 @@ export const ABAS_IFTM = [
     { id: 'notas-de-corte', label: 'Notas de corte', icone: 'bi-bar-chart' },
 ];
 
-export const abaIftm = (valor) => (ABAS_IFTM.some((aba) => aba.id === valor) ? valor : 'provas');
-
 const qualquerRenda = 'Escola pública, independente de renda';
 const baixaRenda = 'Escola pública, baixa renda';
 
