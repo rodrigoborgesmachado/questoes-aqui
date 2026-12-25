@@ -5,6 +5,7 @@ const tiposProva = [
     { descricao: 'UFU', icone: 'bi-bank', resumo: 'Universidade Federal de Uberlândia.' },
     { descricao: 'IFTM', icone: 'bi-bank', resumo: 'Instituto Federal do Triângulo Mineiro.' },
     { descricao: 'ITA', icone: 'bi-airplane', resumo: 'Instituto Tecnológico de Aeronáutica.' },
+    { descricao: 'Fuvest', icone: 'bi-buildings', resumo: 'Vestibular da Universidade de São Paulo (USP).' },
     { descricao: 'FGV', icone: 'bi-building', resumo: 'Provas aplicadas pela Fundação Getulio Vargas.' },
     { descricao: 'Poscomp', icone: 'bi-cpu', resumo: 'Exame para pós-graduação em Computação.' },
     { descricao: 'OAB', icone: 'bi-briefcase-fill', resumo: 'Exame de Ordem Unificado da OAB.' },

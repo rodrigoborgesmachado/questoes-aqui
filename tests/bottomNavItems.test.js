@@ -11,7 +11,7 @@ test('the bottom bar shows simulados for logged users and sisu for visitors', ()
 });
 
 test('the other exams have an icon from the exam type list', () => {
-    assert.deepEqual(outrosExames.map((item) => item.label), ['OAB', 'CFC', 'CPA']);
+    assert.deepEqual(outrosExames.map((item) => item.label), ['ITA', 'Fuvest', 'OAB', 'CFC', 'CPA']);
     assert.ok(outrosExames.every((item) => item.icon));
 });
 
@@ -36,7 +36,7 @@ test('the bar is hidden while answering a simulado or an avaliação', () => {
 test('the mais page keeps the links that left the top menu and the footer', () => {
     const paths = (isAuthenticated) => getMaisGroups(isAuthenticated).flatMap((group) => group.links.map((link) => link.path ?? link.href));
     const logged = paths(true);
-    for (const path of ['/enem/simular', '/enem/como-a-nota-e-calculada', '/provas?tipos=ENEM', '/provas?tipos=IFTM', '/provas?tipos=UFU', '/provas/oab', '/provas/cfc', '/provas/cpa', '/sisu/notas-de-corte', '/sisu/comparar', '/sisu/calculadora-enem', '/planos', '/sobre', '/privacidade', '/termos', '/contato']) {
+    for (const path of ['/enem/simular', '/enem/como-a-nota-e-calculada', '/provas?tipos=ENEM', '/provas?tipos=IFTM', '/provas?tipos=UFU', '/provas/ita', '/provas/fuvest', '/provas/oab', '/provas/cfc', '/provas/cpa', '/sisu/notas-de-corte', '/sisu/comparar', '/sisu/calculadora-enem', '/planos', '/sobre', '/privacidade', '/termos', '/contato']) {
         assert.ok(logged.includes(path), path);
     }
     assert.ok(logged.some((path) => path.startsWith('https://www.tabuadadivertida.com/')));
