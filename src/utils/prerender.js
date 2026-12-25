@@ -96,7 +96,7 @@ const conteudoExame = (conteudo) => {
         topicos(conteudo.comoFunciona),
         '<h2>Editais, cadernos e gabaritos oficiais</h2>',
         conteudo.avisoEdicoes ? `<p>${escapeHtml(conteudo.avisoEdicoes)}</p>` : '',
-        list(conteudo.edicoes.map((edicao) => `${escapeHtml(`${edicao.titulo} – ${datasTexto(edicao)}`)} ${edicao.links.map((item) => link(item.url, item.label)).join(' ')}`)),
+        list(conteudo.edicoes.map((edicao) => `${escapeHtml(`${edicao.titulo} – ${[datasTexto(edicao), edicao.resumo].filter(Boolean).join(' · ')}`)} ${edicao.links.map((item) => link(item.url, item.label)).join(' ')}`)),
         '<h2>Dúvidas comuns</h2>',
         topicos(conteudo.duvidas),
     ].join('');

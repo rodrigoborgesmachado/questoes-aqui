@@ -88,6 +88,7 @@ const ConteudoExame = ({ conteudo }) => {
                             <div>
                                 <div>{edicao.titulo}</div>
                                 <div className="small text-body-secondary">{edicao.datas.map((data) => `${data.label}: ${formatarDataProcesso(data)}`).join(' · ')}</div>
+                                {edicao.resumo && <div className="small text-body-secondary">{edicao.resumo}</div>}
                             </div>
                             <LinksOficiais titulo={edicao.titulo} links={edicao.links} />
                         </li>
