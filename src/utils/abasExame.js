@@ -14,7 +14,7 @@ const abasExames = [provas, edicoes('Exames anteriores'), comoFunciona];
 
 const abasPorTipo = { UFU: ABAS_UFU, IFTM: ABAS_IFTM, ENEM: ABAS_ENEM, ITA: abasProcessos, Fuvest: abasProcessos, OAB: abasExames, CFC: abasExames, CPA: abasExames };
 
-const marcasAprova = { IFTM: 'IF', UFU: 'UFU', ENEM: 'ENEM', OAB: 'OAB' };
+const marcasAprova = { IFTM: 'IF', UFU: 'UFU', ENEM: 'ENEM', OAB: 'OAB', ITA: 'ITA' };
 
 const atalhosPorTipo = {
     ENEM: [
