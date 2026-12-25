@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import enem from '../src/data/enem/edicoesEnem.js';
 import conteudoExames from '../src/data/exames/index.js';
 import tiposProva from '../src/pages/client/Provas/ProvasPage/tiposProva.js';
-import { proximasEdicoes } from '../src/utils/exames.js';
+import { cardsEdicoes, iconeLink, linkPrincipal, proximasEdicoes } from '../src/utils/exames.js';
 import { tipoPage } from '../src/utils/prerender.js';
 import { tipoDescription, tipoTitle } from '../src/utils/seo.js';
 
@@ -41,8 +42,29 @@ test('o pré-render traz regras, edições e dúvidas só para quem tem conteúd
     const fuvest = tipoPage(tiposProva.find((tipo) => tipo.descricao === 'Fuvest'), [], []);
     assert.match(fuvest.body, /Obras obrigatórias de 2028/);
     assert.match(fuvest.body, /Vestibular Fuvest 2020 – 1ª fase: 24\/11\/2019[^<]*Corte de Medicina \(São Paulo\): 78 de 90/);
-    const cpa = tiposProva.find((tipo) => tipo.descricao === 'CPA');
-    assert.doesNotMatch(tipoPage(cpa, [], []).body, /Dúvidas comuns/);
-    assert.equal(tipoTitle(cpa), 'Provas CPA');
-    assert.match(tipoDescription(cpa), /Provas anteriores de CPA/);
+    const cpa = tipoPage(tiposProva.find((tipo) => tipo.descricao === 'CPA'), [], []);
+    assert.match(cpa.body, /35 acertos/);
+    assert.match(cpa.body, /CPA-20 – Tinha 60 questões/);
+    const detran = tiposProva.find((tipo) => tipo.descricao === 'Detran');
+    assert.doesNotMatch(tipoPage(detran, [], []).body, /Dúvidas comuns/);
+    assert.equal(tipoTitle(detran), 'Provas Detran');
+    assert.match(tipoDescription(detran), /Provas anteriores de Detran/);
+});
+
+test('a edição em andamento vira um único card com as próximas datas', () => {
+    const [fuvest] = cardsEdicoes(conteudoExames.Fuvest, '2026-12-25');
+    assert.equal(fuvest.titulo, 'Vestibular Fuvest 2027');
+    assert.equal(fuvest.situacao, 'Resultados');
+    assert.deepEqual(fuvest.datas.slice(0, 3).map((data) => data.label), ['1ª fase', '2ª fase', '1ª chamada']);
+    assert.equal(cardsEdicoes(conteudoExames.Fuvest, '2027-03-23')[0].situacao, undefined);
+    assert.deepEqual(cardsEdicoes(conteudoExames.OAB, '2026-12-25').slice(0, 4).map((card) => card.titulo), ['48º Exame de Ordem', '49º Exame de Ordem', '50º Exame de Ordem', '47º Exame de Ordem Unificado']);
+    for (const [descricao, conteudo] of [...Object.entries(conteudoExames), ['ENEM', enem]]) {
+        const cards = cardsEdicoes(conteudo, '2026-12-25');
+        assert.equal(new Set(cards.map((card) => card.titulo)).size, cards.length, descricao);
+        for (const card of cards) {
+            assert.equal(new Set(card.links.map((link) => link.url)).size, card.links.length, card.titulo);
+            assert.equal(new Set(card.datas.map((data) => data.label)).size, card.datas.length, card.titulo);
+            assert.ok(card.links.every((link) => linkPrincipal(link) || iconeLink(link) !== 'bi-box-arrow-up-right'), card.titulo);
+        }
+    }
 });

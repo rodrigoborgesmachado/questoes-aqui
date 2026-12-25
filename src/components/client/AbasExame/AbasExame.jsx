@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { abasDoTipo, atalhosDoTipo } from '../../../utils/abasExame';
+import { abasDoTipo, aprovaDoTipo, atalhosDoTipo } from '../../../utils/abasExame';
 
 const AbasExame = ({ tipo, aba, onChange }) => {
     const abas = abasDoTipo(tipo);
     const atalhos = atalhosDoTipo(tipo);
+    const aprova = aprovaDoTipo(tipo);
 
     if (abas.length === 0) {
         return null;
@@ -20,18 +21,23 @@ const AbasExame = ({ tipo, aba, onChange }) => {
                         </button>
                     </li>
                 ))}
+                {aprova && (
+                    <li className="nav-item">
+                        <a href={aprova.href} target="_blank" rel="noopener noreferrer" className="nav-link text-nowrap">
+                            <i className="bi bi-mortarboard me-2" aria-hidden="true"></i>{aprova.label}<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                )}
             </ul>
             {atalhos.length > 0 && (
-                <nav className="d-flex flex-wrap gap-2 mb-4" aria-label={`Atalhos de ${tipo}`}>
-                    {atalhos.map((item) => (item.href ? (
-                        <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm">
-                            <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}<i className="bi bi-box-arrow-up-right ms-2" aria-hidden="true"></i>
-                        </a>
-                    ) : (
-                        <Link key={item.path} to={item.path} className={`btn btn-sm ${item.principal ? 'btn-primary' : 'btn-outline-secondary'}`}>
-                            <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
-                        </Link>
-                    )))}
+                <nav className="card border-0 shadow-sm mb-4" aria-label={`Atalhos de ${tipo}`}>
+                    <div className="card-body d-flex flex-wrap gap-2 py-3">
+                        {atalhos.map((item) => (
+                            <Link key={item.path} to={item.path} className={`btn btn-sm ${item.principal ? 'btn-primary' : 'btn-outline-secondary'}`}>
+                                <i className={`bi ${item.icone} me-2`} aria-hidden="true"></i>{item.label}
+                            </Link>
+                        ))}
+                    </div>
                 </nav>
             )}
         </>

@@ -12,23 +12,20 @@ export const ABAS_ENEM = [provas, edicoes('Edições anteriores'), redacao, como
 const abasProcessos = [provas, edicoes('Processos anteriores'), comoFunciona];
 const abasExames = [provas, edicoes('Exames anteriores'), comoFunciona];
 
-const abasPorTipo = { UFU: ABAS_UFU, IFTM: ABAS_IFTM, ENEM: ABAS_ENEM, ITA: abasProcessos, Fuvest: abasProcessos, OAB: abasExames, CFC: abasExames };
+const abasPorTipo = { UFU: ABAS_UFU, IFTM: ABAS_IFTM, ENEM: ABAS_ENEM, ITA: abasProcessos, Fuvest: abasProcessos, OAB: abasExames, CFC: abasExames, CPA: abasExames };
 
-const atalhoAprova = (marca) => ({ href: `https://aprova-${marca.toLowerCase()}.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas`, label: `Aprova ${marca}`, icone: 'bi-mortarboard' });
+const marcasAprova = { IFTM: 'IF', UFU: 'UFU', ENEM: 'ENEM', OAB: 'OAB' };
 
 const atalhosPorTipo = {
     ENEM: [
         { path: '/enem/simular', label: 'Simular o Enem', icone: 'bi-stopwatch', principal: true },
-        atalhoAprova('ENEM'),
         { path: '/enem/como-a-nota-e-calculada', label: 'Como a nota é calculada', icone: 'bi-graph-up' },
         { path: '/sisu/notas-de-corte', label: 'Notas de corte do Sisu', icone: 'bi-bar-chart' },
         { path: '/sisu/comparar', label: 'Compare com o corte do Sisu', icone: 'bi-bullseye' },
         { path: '/sisu/calculadora-enem', label: 'Média para o Sisu', icone: 'bi-calculator' },
         { path: '/redacao/enem', label: 'Treinar redação', icone: 'bi-pen' },
     ],
-    UFU: [atalhoAprova('UFU'), { path: '/redacao/ufu', label: 'Treinar redação UFU', icone: 'bi-pen' }],
-    IFTM: [atalhoAprova('IF')],
-    OAB: [atalhoAprova('OAB')],
+    UFU: [{ path: '/redacao/ufu', label: 'Treinar redação UFU', icone: 'bi-pen' }],
 };
 
 export const abasDoTipo = (tipo) => abasPorTipo[tipo] || [];
@@ -36,6 +33,11 @@ export const abasDoTipo = (tipo) => abasPorTipo[tipo] || [];
 export const abaDoTipo = (tipo, valor) => (abasDoTipo(tipo).some((aba) => aba.id === valor) ? valor : 'provas');
 
 export const atalhosDoTipo = (tipo) => atalhosPorTipo[tipo] || [];
+
+export const aprovaDoTipo = (tipo) => {
+    const marca = marcasAprova[tipo];
+    return marca ? { href: `https://aprova-${marca.toLowerCase()}.sunsalesystem.com.br/?utm_source=questoesaqui&utm_medium=provas`, label: `Aprova ${marca}` } : null;
+};
 
 export const conteudoDoTipo = (tipo) => (tipo === 'ENEM' ? enem : conteudoExames[tipo]);
 
